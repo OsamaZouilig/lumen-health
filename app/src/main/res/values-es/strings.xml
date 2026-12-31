@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">Cómo se calcula la FC en reposo</string>
     <string name="home_hr_off">Desactivado</string>
     <string name="home_hr_no_data">Sin datos</string>
-    <string name="home_hr_healthy">Normal</string>
+    <string name="home_hr_healthy">En rango</string>
     <string name="home_hr_active">Activa</string>
     <string name="home_rhr_label">FCR</string>
     <string name="home_hr_summary">MÍN %1$s · PROM %2$s · MÁX %3$s</string>

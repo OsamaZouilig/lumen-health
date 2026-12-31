@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">How resting HR is calculated</string>
     <string name="home_hr_off">Off</string>
     <string name="home_hr_no_data">No data</string>
-    <string name="home_hr_healthy">Healthy</string>
+    <string name="home_hr_healthy">In range</string>
     <string name="home_hr_active">Active</string>
     <string name="home_rhr_label">RHR</string>
     <string name="home_hr_summary">MIN %1$s · AVG %2$s · MAX %3$s</string>

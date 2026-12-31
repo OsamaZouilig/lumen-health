@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">Wie der Ruhepuls berechnet wird</string>
     <string name="home_hr_off">Aus</string>
     <string name="home_hr_no_data">Keine Daten</string>
-    <string name="home_hr_healthy">Normal</string>
+    <string name="home_hr_healthy">Im Bereich</string>
     <string name="home_hr_active">Aktiv</string>
     <string name="home_rhr_label">RHR</string>
     <string name="home_hr_summary">MIN %1$s · Ø %2$s · MAX %3$s</string>

@@ -440,7 +440,6 @@ private fun HomeDayPage(
 
                 StepsSteppedAreaChart(
                     cumulativeSteps = stepsSeries,
-                    calloutText = stepsStatus,
                     lineColor = Color.White,
                     fillTop = Color.White.copy(alpha = 0.34f),
                     fillBottom = Color.White.copy(alpha = 0.02f),
@@ -892,13 +891,11 @@ private fun QuickWaterButton(
 @Composable
 private fun StepsSteppedAreaChart(
     cumulativeSteps: List<Long>,
-    calloutText: String,
     lineColor: Color,
     fillTop: Color,
     fillBottom: Color,
     labelColor: Color
 ) {
-    val hasSteps = remember(cumulativeSteps) { cumulativeSteps.any { it > 0L } }
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
@@ -969,25 +966,6 @@ private fun StepsSteppedAreaChart(
                         }
                     }
             )
-
-            if (hasSteps) {
-                Surface(
-                    color = Color.White.copy(alpha = 0.22f),
-                    shape = RoundedCornerShape(50),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 6.dp, end = 4.dp)
-                ) {
-                    Text(
-                        text = calloutText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-            }
         }
         Spacer(modifier = Modifier.height(6.dp))
         Row(
@@ -1044,15 +1022,15 @@ private fun HeartRateWaveformCard(
         Triple(minBpm, span, avg to peak)
     }
 
-    val isHealthyHr = latestBpm != null && latestBpm in 45L..100L
+    val isInRangeHr = latestBpm != null && latestBpm in 45L..100L
     val hrPillText = when {
         !isGranted && latestBpm == null -> lString(R.string.home_hr_off)
         latestBpm == null -> lString(R.string.home_hr_no_data)
-        isHealthyHr -> lString(R.string.home_hr_healthy)
+        isInRangeHr -> lString(R.string.home_hr_healthy)
         else -> lString(R.string.home_hr_active)
     }
-    val hrPillBg = if (isHealthyHr) palette.positiveBg else palette.cardSubtle
-    val hrPillFg = if (isHealthyHr) palette.positiveText else palette.inkSecondary
+    val hrPillBg = palette.cardSubtle
+    val hrPillFg = palette.inkSecondary
 
     Surface(
         modifier = Modifier.fillMaxWidth(),

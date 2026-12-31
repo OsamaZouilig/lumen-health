@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">Comment la FC au repos est calculée</string>
     <string name="home_hr_off">Désactivé</string>
     <string name="home_hr_no_data">Aucune donnée</string>
-    <string name="home_hr_healthy">Normale</string>
+    <string name="home_hr_healthy">Dans la plage</string>
     <string name="home_hr_active">Active</string>
     <string name="home_rhr_label">FC repos</string>
     <string name="home_hr_summary">MIN %1$s · MOY %2$s · MAX %3$s</string>

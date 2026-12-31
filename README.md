@@ -1,59 +1,62 @@
+**English** | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
+
 # Lumen Health
 
-## 1. AI-Assisted Development Transparency
+![Version 1.3.0](https://img.shields.io/badge/Version-1.3.0-7F569C)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
+![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
+![Languages: EN / FR / ES / DE](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20ES%20%7C%20DE-9A7CB0)
 
-Approximately **99% of Lumen Health's development** — including architecture iteration, Kotlin/Jetpack Compose UI code, scoring formulas, Room migrations, unit tests, and documentation — was built using AI coding agents, directed, reviewed, tested on a physical Android device, and shipped by a human maintainer.
-
-Every release is verified by automated unit tests, real Health Connect data on hardware, and manual inspection of outgoing permissions and privacy controls before shipping.
-
----
-
-## 2. Overview & Key Features
-
-**Lumen Health** (`v1.3.0`) is a local-first, privacy-focused Android wellness dashboard built with Kotlin and Jetpack Compose.
-
-- **Local-First Encrypted Storage:** Room database encrypted with **SQLCipher `4.22.0` (AES-256, 16 KB ELF page-size aligned)** using a cryptographically random 256-bit passphrase wrapped by **Android Keystore (`AES/GCM/NoPadding`)**.
-- **Zero Telemetry & Cloud/D2D Backup Exclusion:** No analytics, Crashlytics, advertising, or tracking SDKs. `android:allowBackup="false"` is paired with explicit `backup_rules.xml` and `data_extraction_rules.xml` exclusions for `root`, `file`, `database`, and `sharedpref` domains across both cloud backup and device-to-device transfer.
-- **Read-Only Health Connect Sync:** Granular read permissions for heart rate, resting heart rate, sleep sessions & stages, steps, exercise sessions, SpO₂, blood pressure, and optional hydration (`HydrationRecord`). Partial permissions degrade gracefully.
-- **Metric (SI) / Imperial (US) Units:** Instant unit toggle (`ml`/`fl oz`, `kg`/`lbs`, `cm`/`ft & in`, `km`/`mi`, `°C`/`°F`) while keeping all Room storage and calculations strictly in SI units.
-- **Water / Hydration & Food / Nutrition Logging:** Local SQLCipher-backed hydration tracking (configurable daily goal) and meal logging paired with a deterministic **Mifflin-St Jeor BMR/TDEE & macro calculator** featuring non-clinical safety floors (never below `max(BMR, 1,200 / 1,500 kcal)` or deficits exceeding 25% of TDEE) and an optional **Hide calorie & weight targets** toggle.
-- **Derived Resting HR (P10) & Wellness Intelligence:** Computes resting heart rate from the lowest 10th percentile of valid raw HR samples (30–220 bpm) inside the primary sleep window (≥20 samples required) when Health Connect lacks a reported value. Includes **14-day rolling baselines**, calibrated **HRR zone-minute Strain (0–21)**, **Dynamic Sleep Need / Sleep Debt**, **Weekly Cardio Points** (7-day rolling), and an encrypted **Behavior Journal**.
-- **Jetpack Glance Home-Screen Widgets:** Three Lavender-themed widgets (**Recovery Snapshot**, **Water Quick-Add**, and **Daily Summary**) with App Lock privacy gating, localized copy, XML preview layouts, and static launcher preview images.
-- **Instant EN / FR / ES / DE Localization:** Zero-restart in-app language switching across English, French, Spanish, and German.
-- **Opt-In BYOK / LAN Ollama AI Insights:** Disabled by default (offline rule-based engine runs locally with zero network traffic). Opt-in BYOK supports Google Gemini (OpenAI endpoint), OpenRouter, or self-hosted LAN Ollama/LM Studio using **direct-identifier stripping / data minimization** (note: external cloud BYOK requests are linked to your API key and IP address by your provider — they are not anonymous to the provider). Includes an **EU AI Act Art. 50** automated-AI heading banner, hardened non-medical system prompt, HTTPS enforcement for public hosts, and inline `http://` warnings.
-- **Device Security, Onboarding & Portability:** Zero-PII local **18+ adult attestation** on first launch, offline emergency support footers (`112` / `911`), optional **Biometric / Device Credential App Lock**, **Block Screenshots (`FLAG_SECURE`)**, sanitized local crash logs (`filesDir/crashes/`), **SAF JSON/CSV export**, in-app **Open Source Licenses**, and one-tap **Delete all local data & API keys**.
+**Lumen Health** is a local-first, zero-telemetry, encrypted Android wellness dashboard built with Kotlin and Jetpack Compose. It reads your daily wellness metrics from Health Connect, stores everything locally inside an AES-256 SQLCipher database protected by Android Keystore, and gives you clear, explainable daily trends without developer servers or tracking.
 
 ---
 
-## 3. Not a Medical Device Disclaimer
+## AI Transparency & Disclaimer
 
-**Lumen Health is NOT a medical device and is intended for general wellness and informational purposes only.**
+> **Not a medical device.** Lumen Health is intended for general wellness and personal informational purposes only (EU MDR Recital 19 / FDA General Wellness Category 1). It is not intended to diagnose, treat, cure, or prevent any medical condition, and never replaces advice from a qualified healthcare professional. See [DISCLAIMER.md](DISCLAIMER.md) for full details.
 
-It must not be used to diagnose, screen for, treat, cure, or prevent any disease or medical condition. Always consult a qualified healthcare professional regarding any medical concerns.
-
-See [DISCLAIMER.md](DISCLAIMER.md), [PRIVACY.md](PRIVACY.md), and [SECURITY.md](SECURITY.md) for full legal, privacy, and security disclosures.
-
----
-
-## 4. Credits & Licensing
-
-- **Source Code:** Licensed under the **MIT License** — see [LICENSE](LICENSE).
-- **Third-Party Notices:** See [NOTICE](NOTICE) for verbatim **SQLCipher Community Edition**, **OpenSSL**, **SQLite**, and **Apache-2.0** attributions.
-- **UI Design Inspiration:** Original Lavender Home/Health layout concept by **`@uiux.adom`** on Instagram — reimplemented independently from scratch in Jetpack Compose.
-- **Core Libraries:**
-  - Kotlin & Jetpack Compose (Material 3)
-  - AndroidX Room, SQLite KTX & Jetpack Glance
-  - SQLCipher for Android (`net.zetetic:sqlcipher-android`)
-  - AndroidX Health Connect (`androidx.health.connect:connect-client`)
-  - AndroidX Biometric (`androidx.biometric:biometric`)
+- **In-App AI Assistant (Optional, Disabled by Default):**
+  - The default mode is **Offline Rule-Based**, which makes **zero** network calls.
+  - If you explicitly opt into **BYOK Cloud AI** or **LAN Ollama**, the assistant is clearly labeled as **automated AI — not a human or clinician** (EU AI Act Art. 50).
+  - Outgoing summary prompts use **direct-identifier stripping / data minimization** (no names, emails, dates, raw timestamps, GPS, or Health Connect IDs). **This is not legal anonymization** when using a personal cloud API key, because your API key and IP address link requests to your provider account. Free-text follow-ups bypass stripping and are sent directly to your configured endpoint.
+  - AI outputs may be inaccurate and never constitute medical advice.
+- **AI-Assisted Development:**
+  - This repository was engineered with AI coding assistance (**Gemini / Antigravity** — ~99% of code, tests, and documentation), and directed, reviewed, tested on real Android hardware, and shipped by the maintainer.
 
 ---
 
-## 5. Build & Test Instructions
+## Key Features
+
+- **Read-Only Health Connect Sync:** Granular permissions for heart rate, resting heart rate, sleep sessions & stages, steps, exercise sessions, SpO₂, blood pressure, and optional hydration (`HydrationRecord`). Partial permissions degrade gracefully.
+- **Encrypted Local Storage:** **Room + SQLCipher `4.22.0` (AES-256, 16 KB ELF page-size aligned)** using a random 256-bit passphrase wrapped by a non-exportable **Android Keystore (`AES/GCM/NoPadding`)** key.
+- **Zero Telemetry & Backup Exclusion:** No developer servers, accounts, analytics, Crashlytics, or ad SDKs. `android:allowBackup="false"`, `backup_rules.xml`, and `data_extraction_rules.xml` exclude `root`, `file`, `database`, and `sharedpref` from both cloud backup and Android 12+ device-to-device transfer.
+- **Device & Screen Security:** Optional **Biometric / Device Credential App Lock**, **Block Screenshots (`FLAG_SECURE`)**, sanitized local crash logs (`filesDir/crashes/`), and zero-PII local **18+ adult attestation** on first launch.
+- **Metric (SI) / Imperial (US) Units:** Instant unit toggle (`ml`/`fl oz`, `kg`/`lbs`, `cm`/`ft & in`, `km`/`mi`, `°C`/`°F`) with strict SI-only persistence in Room.
+- **Derived Resting HR (P10) & 14-Day Rolling Baselines:** Estimates resting HR from the lowest 10th percentile of valid raw sleep HR samples (≥20 samples) when a reported value is absent. Includes cold-start calibration (`Calibrating X/3`), transparent `"How is this calculated?"` sheets, and a sampling-rate-invariant **Strain (0–21)** formula.
+- **Wellness Intelligence:** Deterministic **Dynamic Sleep Need / Sleep Debt**, 7-day rolling **Weekly Cardio Points**, and an encrypted daily **Behavior Journal**.
+- **Water & Nutrition Logging:** Local hydration tracking plus meal logging and a deterministic **Mifflin-St Jeor BMR/TDEE & macro calculator** featuring non-clinical safety floors (`max(BMR, 1,200 / 1,500 kcal)` and max 25% deficit) and an optional **Hide calorie & weight targets** toggle.
+- **Jetpack Glance Home-Screen Widgets:** Three Lavender-themed widgets (**Recovery Snapshot**, **Water Quick-Add**, and **Daily Summary**) with App Lock privacy gating, localized text, XML preview layouts, and static launcher preview images.
+- **Instant Localization:** Zero-restart switching across **English (`EN`)**, **Français (`FR`)**, **Español (`ES`)**, and **Deutsch (`DE`)**.
+- **Data Portability & Erasure:** Export your history locally as JSON or CSV via Android Storage Access Framework (SAF), or wipe all Room tables and Keystore-encrypted AI keys in one tap.
+
+---
+
+## Screenshots
+
+Screenshots will be published in `docs/screenshots/`:
+
+| Home | Health | Privacy & AI | Glance Widgets |
+| :---: | :---: | :---: | :---: |
+| ![Home](docs/screenshots/home.png) | ![Health](docs/screenshots/health.png) | ![Privacy](docs/screenshots/privacy.png) | ![Widgets](docs/screenshots/widgets.png) |
+
+---
+
+## Build & Install
 
 ### Prerequisites
 - JDK 17+ (or Android Studio's bundled JBR)
-- Android SDK with API 37 platform & Build Tools `36.0.0`
+- Android SDK with API 37 platform and Build Tools `36.0.0`
 
 ### Run Unit Tests & Build Debug APK
 
@@ -70,9 +73,33 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 ```
 
 ### Install on a Physical Device
-```powershell
-adb install -r "app\build\outputs\apk\universal\debug\app-universal-debug.apk"
+```bash
+adb install -r "app/build/outputs/apk/universal/debug/app-universal-debug.apk"
 ```
 
-### Release Builds & Signing
-Release signing reads credentials from an untracked `keystore.properties` file or `PULSEVAULT_KEYSTORE_PATH` / `PULSEVAULT_KEYSTORE_PASSWORD` / `PULSEVAULT_KEY_ALIAS` / `PULSEVAULT_KEY_PASSWORD` environment variables. If absent, `assembleUniversalRelease` builds an R8-shrunk unsigned APK cleanly.
+### Release Signing
+Release signing reads credentials from an untracked `keystore.properties` file or environment variables (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). When absent, `assembleUniversalRelease` builds an R8-shrunk unsigned APK cleanly.
+
+---
+
+## Repository Boundary (`samsungRaw`)
+
+Raw Wear OS sensor streaming (`samsungRaw`) lives in a **separate repository** to keep restricted Samsung SDK binaries (e.g., `samsung-health-sensor-api*.aar`) out of this public MIT-licensed repository. This repository ships only the open `universal` Health Connect flavor.
+
+---
+
+## Documentation & Legal
+
+- [LICENSE](LICENSE) — MIT License (source code only)
+- [NOTICE](NOTICE) — Third-party notices (SQLCipher BSD-3, OpenSSL, SQLite, Apache-2.0) & trademark notice
+- [DISCLAIMER.md](DISCLAIMER.md) — Non-medical wellness disclaimers (EN / FR, *Loi Toubon*) & EU civil-law savings clause
+- [PRIVACY.md](PRIVACY.md) — Local-first privacy policy, Health Connect Limited Use pledge & BYOK disclosures (EN / FR)
+- [SECURITY.md](SECURITY.md) — Threat model, supported versions, private vulnerability reporting & CRA notice
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines, conventions & prohibited submissions
+
+---
+
+## Credits
+
+- **UI Design Inspiration:** Original Lavender Home/Health layout concept by **`@uiux.adom`** on Instagram — reimplemented independently from scratch in Jetpack Compose.
+- **Core Libraries:** Kotlin, Jetpack Compose (Material 3), AndroidX Room & SQLite KTX, SQLCipher for Android (`net.zetetic:sqlcipher-android`), AndroidX Health Connect, AndroidX Glance, and AndroidX Biometric.

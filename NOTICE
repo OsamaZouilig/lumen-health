@@ -71,3 +71,12 @@ Components include:
 - androidx.glance:glance-appwidget
 - androidx.health.connect:connect-client
 - org.jetbrains.kotlinx:kotlinx-coroutines-*
+
+------------------------------------------------------------------------
+5. Trademark Notice
+------------------------------------------------------------------------
+The MIT License (see LICENSE) grants rights to the Lumen Health source
+code only. It does NOT grant permission to use the trade names,
+trademarks, service marks, product names, or logos of "Lumen Health"
+(including the app icon and brand assets), except as required for
+reasonable and customary use in describing the origin of the work.

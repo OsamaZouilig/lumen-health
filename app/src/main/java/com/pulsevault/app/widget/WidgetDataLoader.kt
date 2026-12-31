@@ -63,7 +63,15 @@ object WidgetDataLoader {
 
         val today = LocalDate.now()
         val todayIso = today.toString()
-        val dao = PulseVaultDatabase.getInstance(appContext).pulseVaultDao()
+        val dao = try {
+            PulseVaultDatabase.getInstance(appContext).pulseVaultDao()
+        } catch (_: com.pulsevault.app.data.local.KeystoreKeyLostException) {
+            return@withContext WidgetSnapshot(
+                isLocked = true,
+                unitSystem = settings.unitSystem,
+                resources = res
+            )
+        }
 
         val snap = dao.getSnapshot(todayIso) ?: dao.getLatestSnapshot()
         val score = snap?.let { dao.getScore(it.date) }

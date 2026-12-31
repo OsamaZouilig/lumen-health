@@ -2,14 +2,13 @@ package com.pulsevault.app.core.crash
 
 import android.content.Context
 import android.os.Build
-import java.io.PrintWriter
-import java.io.StringWriter
 import java.time.Instant
 
 /**
  * Installs a custom [Thread.UncaughtExceptionHandler] that writes a sanitized stack trace
- * (app version, Android SDK, thread name, exception trace — zero health data, zero API keys)
- * to `filesDir/crashes/` and always delegates to the previous default handler.
+ * (app version, Android SDK, thread name, exception class names, and stack frames —
+ * zero health data, zero API keys, redacted messages) to `filesDir/crashes/` and always
+ * delegates to the previous default handler.
  */
 class PulseVaultCrashHandler private constructor(
     private val crashLogStore: CrashLogStore,
@@ -20,8 +19,7 @@ class PulseVaultCrashHandler private constructor(
     override fun uncaughtException(thread: Thread, throwable: Throwable) {
         try {
             val timestamp = Instant.now().toString()
-            val sw = StringWriter()
-            throwable.printStackTrace(PrintWriter(sw))
+            val sanitizedTrace = CrashLogSanitizer.formatSanitizedTrace(throwable)
             val body = buildString {
                 appendLine("Lumen Health Crash Report (Sanitized)")
                 appendLine("Timestamp: $timestamp")
@@ -29,7 +27,7 @@ class PulseVaultCrashHandler private constructor(
                 appendLine("Android SDK: ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})")
                 appendLine("Thread: ${thread.name}")
                 appendLine("---")
-                append(sw.toString())
+                append(sanitizedTrace)
             }
             crashLogStore.writeCrash(timestampIso = timestamp, reportBody = body)
         } catch (_: Exception) {

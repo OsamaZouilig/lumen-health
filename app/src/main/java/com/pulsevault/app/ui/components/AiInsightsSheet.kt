@@ -72,6 +72,7 @@ fun AiInsightsSheet(
     val isOfflineMode = aiUiState.config.backendMode == AiBackendMode.OFFLINE_RULE_BASED
     val isByokOptedIn = aiUiState.config.backendMode == AiBackendMode.BYOK_OPENAI &&
         aiUiState.config.byokOptInEnabled
+    val isCloudByok = aiUiState.activeBadge == InsightModeBadge.BYOK_CLOUD && isByokOptedIn
     val canTypeFollowUp = isByokOptedIn && hasTelemetry && !aiUiState.isSendingFollowUp
     val canSendFollowUp = canTypeFollowUp && draftReply.isNotBlank()
 
@@ -333,7 +334,11 @@ fun AiInsightsSheet(
                     border = BorderStroke(0.5.dp, palette.warningText.copy(alpha = 0.35f))
                 ) {
                     Text(
-                        text = lString(R.string.ai_followup_privacy_disclosure),
+                        text = if (isCloudByok) {
+                            lString(R.string.ai_followup_cloud_warning)
+                        } else {
+                            lString(R.string.ai_followup_privacy_disclosure)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = palette.warningText,

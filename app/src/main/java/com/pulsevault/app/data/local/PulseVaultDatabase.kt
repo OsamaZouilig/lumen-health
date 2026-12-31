@@ -70,6 +70,15 @@ abstract class PulseVaultDatabase : RoomDatabase() {
             }
         }
 
+        @Synchronized
+        fun resetCorruptedDatabase(context: Context) {
+            val appContext = context.applicationContext
+            runCatching { instance?.close() }
+            instance = null
+            appContext.deleteDatabase(DB_NAME)
+            DatabaseKeyManager(appContext).resetKeyAndMetadata()
+        }
+
         private fun buildDatabase(appContext: Context): PulseVaultDatabase {
             System.loadLibrary("sqlcipher")
             val keyManager = DatabaseKeyManager(appContext)

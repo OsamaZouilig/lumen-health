@@ -50,7 +50,11 @@ class QuickAddWaterActionCallback : ActionCallback {
             val settings = SharedPrefsAppSettingsStore(appContext).load()
             if (settings.appLockEnabled && !settings.allowWidgetsWhileLocked) return@withContext
             val (smallAddMl, _) = UnitFormatter.quickAddAmountsMl(settings.unitSystem)
-            val dao = PulseVaultDatabase.getInstance(appContext).pulseVaultDao()
+            val dao = try {
+                PulseVaultDatabase.getInstance(appContext).pulseVaultDao()
+            } catch (_: com.pulsevault.app.data.local.KeystoreKeyLostException) {
+                return@withContext
+            }
             dao.insertWaterEntry(
                 WaterIntakeEntity(
                     date = LocalDate.now().toString(),

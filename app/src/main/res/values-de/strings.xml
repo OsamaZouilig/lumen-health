@@ -167,6 +167,10 @@
     <string name="ai_regenerate_button">Neu erzeugen</string>
     <string name="ai_generating">Erzeuge…</string>
     <string name="ai_followup_privacy_disclosure">Freitext-Antworten umgehen die Datenminimierung und werden mit deinem API-Key und deiner IP-Adresse an deinen KI-Endpunkt gesendet. Du bist für geteilte Daten selbst verantwortlich. Kein medizinischer Rat.</string>
+    <string name="ai_followup_cloud_warning">Cloud-BYOK aktiv: Freitext-Nachrichten werden wörtlich an deinen konfigurierten Anbieter gesendet. Gib keine persönlichen oder sensiblen Daten ein. Kein medizinischer Rat.</string>
+    <string name="keystore_recovery_title">Lokaler Schlüssel nicht verfügbar</string>
+    <string name="keystore_recovery_body">Der Android Keystore kann deine verschlüsselte lokale Datenbank nicht mehr entsperren (z. B. nach einem Sicherheits-Reset oder Systemupdate). Du kannst die lokale Datenbank zurücksetzen, um fortzufahren. Deine Health-Connect-Daten bleiben unberührt.</string>
+    <string name="keystore_recovery_button">Lokale Datenbank zurücksetzen</string>
     <string name="ai_followup_placeholder">Rückfrage stellen…</string>
     <string name="ai_followup_send">Senden</string>
     <string name="ai_followup_sending">Sende…</string>

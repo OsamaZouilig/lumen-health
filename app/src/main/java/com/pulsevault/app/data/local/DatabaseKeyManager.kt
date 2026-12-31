@@ -2,20 +2,50 @@ package com.pulsevault.app.data.local
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.GeneralSecurityException
+import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.security.UnrecoverableKeyException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
+class KeystoreKeyLostException(
+    message: String,
+    cause: Throwable? = null
+) : RuntimeException(message, cause)
+
+object KeystoreExceptionClassifier {
+    fun isKeyLoss(throwable: Throwable): Boolean {
+        var current: Throwable? = throwable
+        var depth = 0
+        while (current != null && depth < 8) {
+            when (current) {
+                is KeystoreKeyLostException,
+                is KeyPermanentlyInvalidatedException,
+                is UnrecoverableKeyException,
+                is AEADBadTagException,
+                is InvalidKeyException -> return true
+            }
+            current = current.cause
+            depth++
+        }
+        return false
+    }
+}
+
 /**
  * Generates and stores a cryptographically random 256-bit SQLCipher passphrase wrapped
  * by a non-exportable Android Keystore AES/GCM/NoPadding key.
  *
- * Zero hardcoded secrets are present anywhere in source or resources.
+ * If the Keystore key is invalidated or removed, throws [KeystoreKeyLostException] instead of
+ * silently generating a mismatched key or crashing in an unrecoverable loop.
  */
 class DatabaseKeyManager(context: Context) {
 
@@ -34,15 +64,38 @@ class DatabaseKeyManager(context: Context) {
         }
     }
 
+    @Synchronized
+    fun resetKeyAndMetadata() {
+        runCatching {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            if (keyStore.containsAlias(KEYSTORE_ALIAS)) {
+                keyStore.deleteEntry(KEYSTORE_ALIAS)
+            }
+        }
+        prefs.edit().clear().commit()
+    }
+
     private fun loadOrGenerateRawKey(): ByteArray {
         val encodedIv = prefs.getString(KEY_IV, null)
         val encodedCiphertext = prefs.getString(KEY_CIPHERTEXT, null)
 
         if (encodedIv != null && encodedCiphertext != null) {
-            return decrypt(
-                iv = Base64.decode(encodedIv, Base64.NO_WRAP),
-                ciphertext = Base64.decode(encodedCiphertext, Base64.NO_WRAP)
-            )
+            if (!hasMasterKey()) {
+                throw KeystoreKeyLostException(
+                    "Android Keystore master key is missing for the existing encrypted database."
+                )
+            }
+            return try {
+                decrypt(
+                    iv = Base64.decode(encodedIv, Base64.NO_WRAP),
+                    ciphertext = Base64.decode(encodedCiphertext, Base64.NO_WRAP)
+                )
+            } catch (e: Exception) {
+                if (e is GeneralSecurityException || KeystoreExceptionClassifier.isKeyLoss(e)) {
+                    throw KeystoreKeyLostException("Unable to unwrap local database key.", e)
+                }
+                throw e
+            }
         }
 
         val randomKey = ByteArray(PASSPHRASE_BYTES)
@@ -57,9 +110,22 @@ class DatabaseKeyManager(context: Context) {
         return randomKey
     }
 
+    private fun hasMasterKey(): Boolean {
+        return try {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            keyStore.containsAlias(KEYSTORE_ALIAS)
+        } catch (e: GeneralSecurityException) {
+            throw KeystoreKeyLostException("Unable to inspect Android Keystore.", e)
+        }
+    }
+
     private fun getOrCreateMasterKey(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val existing = keyStore.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+        val existing = try {
+            keyStore.getKey(KEYSTORE_ALIAS, null) as? SecretKey
+        } catch (e: UnrecoverableKeyException) {
+            throw KeystoreKeyLostException("Android Keystore master key is unrecoverable.", e)
+        }
         if (existing != null) return existing
 
         val generator = KeyGenerator.getInstance(
@@ -80,7 +146,13 @@ class DatabaseKeyManager(context: Context) {
 
     private fun encrypt(plaintext: ByteArray): Pair<ByteArray, ByteArray> {
         val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateMasterKey())
+        try {
+            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateMasterKey())
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            throw KeystoreKeyLostException("Android Keystore key permanently invalidated.", e)
+        } catch (e: UnrecoverableKeyException) {
+            throw KeystoreKeyLostException("Android Keystore key unrecoverable.", e)
+        }
         return cipher.iv to cipher.doFinal(plaintext)
     }
 

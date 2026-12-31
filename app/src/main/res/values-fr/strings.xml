@@ -167,6 +167,10 @@
     <string name="ai_regenerate_button">Régénérer l\'analyse</string>
     <string name="ai_generating">Génération…</string>
     <string name="ai_followup_privacy_disclosure">Vos réponses en texte libre contournent la minimisation des données et sont envoyées avec votre clé API et votre adresse IP à votre fournisseur IA configuré. Vous êtes seul responsable des données partagées. Ceci ne constitue pas un avis médical.</string>
+    <string name="ai_followup_cloud_warning">BYOK Cloud actif : vos messages en texte libre sont envoyés tels quels à votre fournisseur configuré. Évitez d\'y saisir des données personnelles ou sensibles. Ceci ne constitue pas un avis médical.</string>
+    <string name="keystore_recovery_title">Clé de chiffrement locale indisponible</string>
+    <string name="keystore_recovery_body">Android Keystore ne peut plus déverrouiller votre base locale chiffrée (par exemple après une réinitialisation de sécurité ou une mise à jour système). Vous pouvez réinitialiser la base locale pour continuer. Vos données Health Connect restent intactes.</string>
+    <string name="keystore_recovery_button">Réinitialiser la base locale</string>
     <string name="ai_followup_placeholder">Poser une question de suivi…</string>
     <string name="ai_followup_send">Envoyer</string>
     <string name="ai_followup_sending">Envoi…</string>

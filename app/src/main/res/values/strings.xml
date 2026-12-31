@@ -167,6 +167,10 @@
     <string name="ai_regenerate_button">Regenerate insight</string>
     <string name="ai_generating">Generating…</string>
     <string name="ai_followup_privacy_disclosure">Free-text replies bypass direct-identifier stripping and are sent with your API key and IP address to your configured AI endpoint. You are solely responsible for any information you share. Not medical advice.</string>
+    <string name="ai_followup_cloud_warning">Cloud BYOK active: free-text follow-ups are sent verbatim to your configured provider. Avoid typing personal or sensitive details. Not medical advice.</string>
+    <string name="keystore_recovery_title">Local Encryption Key Unavailable</string>
+    <string name="keystore_recovery_body">Android Keystore can no longer unlock your encrypted local database (for example after a security reset or OS change). You can reset the local database to continue. Your Health Connect records are not affected.</string>
+    <string name="keystore_recovery_button">Reset local database</string>
     <string name="ai_followup_placeholder">Ask a follow-up question…</string>
     <string name="ai_followup_send">Send</string>
     <string name="ai_followup_sending">Sending…</string>

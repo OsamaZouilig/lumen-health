@@ -43,6 +43,8 @@ import com.pulsevault.app.core.i18n.LocalLocalizedResources
 import com.pulsevault.app.core.i18n.LocaleHelper
 import com.pulsevault.app.core.i18n.lString
 import com.pulsevault.app.core.security.BiometricLockHelper
+import com.pulsevault.app.data.local.KeystoreExceptionClassifier
+import com.pulsevault.app.data.local.PulseVaultDatabase
 import com.pulsevault.app.data.settings.AppThemeMode
 import com.pulsevault.app.data.settings.SharedPrefsAppSettingsStore
 import com.pulsevault.app.ui.PulseVaultApp
@@ -66,6 +68,14 @@ class MainActivity : FragmentActivity() {
         com.pulsevault.app.widget.WidgetRefreshHelper.refreshAllAsync(applicationContext)
     }
 
+    private fun checkDatabaseKeyLost(): Boolean {
+        return runCatching {
+            PulseVaultDatabase.getInstance(applicationContext)
+        }.exceptionOrNull()?.let { error ->
+            KeystoreExceptionClassifier.isKeyLoss(error)
+        } ?: false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -74,114 +84,206 @@ class MainActivity : FragmentActivity() {
         )
 
         setContent {
-            val appSettings by dashboardViewModel.appSettings.collectAsStateWithLifecycle()
-            val localizedResources = remember(appSettings.language) {
-                LocaleHelper.localizedResources(this@MainActivity, appSettings.language)
-            }
-            var isUnlocked by remember { mutableStateOf(!appSettings.appLockEnabled) }
-            var lockError by remember { mutableStateOf<String?>(null) }
+            var keystoreLost by remember { mutableStateOf(checkDatabaseKeyLost()) }
+            val fallbackSettings = remember { SharedPrefsAppSettingsStore(applicationContext).load() }
 
-            LaunchedEffect(appSettings.blockScreenshots) {
-                if (appSettings.blockScreenshots) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            if (keystoreLost) {
+                val localizedResources = remember(fallbackSettings.language) {
+                    LocaleHelper.localizedResources(this@MainActivity, fallbackSettings.language)
                 }
-            }
-
-            LaunchedEffect(appSettings.themeMode) {
-                val isDark = appSettings.themeMode == AppThemeMode.DARK_MINIMAL
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-                    navigationBarStyle = if (isDark) {
-                        SystemBarStyle.dark(Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                CompositionLocalProvider(LocalLocalizedResources provides localizedResources) {
+                    PulseVaultTheme(themeMode = fallbackSettings.themeMode) {
+                        KeystoreRecoveryScreen(
+                            onResetDatabase = {
+                                PulseVaultDatabase.resetCorruptedDatabase(applicationContext)
+                                keystoreLost = checkDatabaseKeyLost()
+                            }
+                        )
                     }
-                )
+                }
+                return@setContent
             }
 
-            LaunchedEffect(appSettings.appLockEnabled) {
-                if (!appSettings.appLockEnabled) {
-                    isUnlocked = true
-                    lockError = null
-                } else if (!isUnlocked) {
-                    BiometricLockHelper.authenticate(
-                        activity = this@MainActivity,
-                        title = localizedResources.getString(R.string.biometric_prompt_title),
-                        subtitle = localizedResources.getString(R.string.biometric_prompt_subtitle),
-                        onSuccess = {
-                            isUnlocked = true
-                            lockError = null
-                        },
-                        onFailure = { message ->
-                            lockError = message
+            MainActivityContent(
+                activity = this@MainActivity,
+                dashboardViewModel = dashboardViewModel,
+                onUpdateEdgeToEdge = { isDark ->
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                        navigationBarStyle = if (isDark) {
+                            SystemBarStyle.dark(Color.TRANSPARENT)
+                        } else {
+                            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                         }
                     )
                 }
-            }
+            )
+        }
+    }
+}
 
-            CompositionLocalProvider(LocalLocalizedResources provides localizedResources) {
-                PulseVaultTheme(themeMode = appSettings.themeMode) {
-                    if (appSettings.appLockEnabled && !isUnlocked) {
-                        val palette = LocalPulseVaultColors.current
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Brush.verticalGradient(palette.gradientStops)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(
-                                    text = lString(R.string.app_name),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = palette.onGradientPrimary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = lockError ?: lString(R.string.lock_subtitle_default),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = palette.onGradientSecondary
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Button(
-                                    onClick = {
-                                        BiometricLockHelper.authenticate(
-                                            activity = this@MainActivity,
-                                            title = localizedResources.getString(R.string.biometric_prompt_title),
-                                            subtitle = localizedResources.getString(R.string.biometric_prompt_subtitle),
-                                            onSuccess = {
-                                                isUnlocked = true
-                                                lockError = null
-                                            },
-                                            onFailure = { message -> lockError = message }
-                                        )
-                                    },
-                                    shape = RoundedCornerShape(24.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = palette.cardSurface,
-                                        contentColor = palette.inkPrimary
-                                    )
-                                ) {
-                                    Text(
-                                        text = lString(R.string.lock_unlock_button),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-                        }
-                    } else if (!appSettings.adultAttestationAccepted) {
-                        AdultAttestationScreen(
-                            onAccept = dashboardViewModel::acceptAdultAttestation
+@Composable
+private fun MainActivityContent(
+    activity: FragmentActivity,
+    dashboardViewModel: DashboardViewModel,
+    onUpdateEdgeToEdge: (Boolean) -> Unit
+) {
+    val appSettings by dashboardViewModel.appSettings.collectAsStateWithLifecycle()
+    val localizedResources = remember(appSettings.language) {
+        LocaleHelper.localizedResources(activity, appSettings.language)
+    }
+    var isUnlocked by remember { mutableStateOf(!appSettings.appLockEnabled) }
+    var lockError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(appSettings.blockScreenshots) {
+        if (appSettings.blockScreenshots) {
+            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
+    LaunchedEffect(appSettings.themeMode) {
+        onUpdateEdgeToEdge(appSettings.themeMode == AppThemeMode.DARK_MINIMAL)
+    }
+
+    LaunchedEffect(appSettings.appLockEnabled) {
+        if (!appSettings.appLockEnabled) {
+            isUnlocked = true
+            lockError = null
+        } else if (!isUnlocked) {
+            BiometricLockHelper.authenticate(
+                activity = activity,
+                title = localizedResources.getString(R.string.biometric_prompt_title),
+                subtitle = localizedResources.getString(R.string.biometric_prompt_subtitle),
+                onSuccess = {
+                    isUnlocked = true
+                    lockError = null
+                },
+                onFailure = { message ->
+                    lockError = message
+                }
+            )
+        }
+    }
+
+    CompositionLocalProvider(LocalLocalizedResources provides localizedResources) {
+        PulseVaultTheme(themeMode = appSettings.themeMode) {
+            if (appSettings.appLockEnabled && !isUnlocked) {
+                val palette = LocalPulseVaultColors.current
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(palette.gradientStops)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        modifier = Modifier.padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = lString(R.string.app_name),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = palette.onGradientPrimary,
+                            fontWeight = FontWeight.SemiBold
                         )
-                    } else {
-                        PulseVaultApp(viewModel = dashboardViewModel)
+                        Text(
+                            text = lockError ?: lString(R.string.lock_subtitle_default),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.onGradientSecondary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                BiometricLockHelper.authenticate(
+                                    activity = activity,
+                                    title = localizedResources.getString(R.string.biometric_prompt_title),
+                                    subtitle = localizedResources.getString(R.string.biometric_prompt_subtitle),
+                                    onSuccess = {
+                                        isUnlocked = true
+                                        lockError = null
+                                    },
+                                    onFailure = { message -> lockError = message }
+                                )
+                            },
+                            shape = RoundedCornerShape(24.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.cardSurface,
+                                contentColor = palette.inkPrimary
+                            )
+                        ) {
+                            Text(
+                                text = lString(R.string.lock_unlock_button),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
+                }
+            } else if (!appSettings.adultAttestationAccepted) {
+                AdultAttestationScreen(
+                    onAccept = dashboardViewModel::acceptAdultAttestation
+                )
+            } else {
+                PulseVaultApp(viewModel = dashboardViewModel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeystoreRecoveryScreen(onResetDatabase: () -> Unit) {
+    val palette = LocalPulseVaultColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.backgroundBrush)
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = palette.cardSurface,
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = lString(R.string.app_name),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.accent,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = lString(R.string.keystore_recovery_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = palette.inkPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = lString(R.string.keystore_recovery_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.inkSecondary
+                )
+                Button(
+                    onClick = onResetDatabase,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.accent,
+                        contentColor = androidx.compose.ui.graphics.Color.White
+                    )
+                ) {
+                    Text(
+                        text = lString(R.string.keystore_recovery_button),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }

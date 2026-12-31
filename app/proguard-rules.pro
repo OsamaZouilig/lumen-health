@@ -25,6 +25,10 @@
 -dontwarn androidx.health.connect.**
 -dontwarn androidx.health.platform.**
 
+# Activity Result APIs & Health Connect PermissionController
+-keep class androidx.activity.result.** { *; }
+-keep class androidx.health.connect.client.PermissionController { *; }
+
 # Domain models & data-minimized AI payloads (safe under shrinking)
 -keep class com.pulsevault.app.model.** { *; }
 -keep class com.pulsevault.app.domain.ai.AnonymizedBiometricPayload { *; }

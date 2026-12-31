@@ -131,8 +131,15 @@ fun PulseVaultApp(
         }
     }
 
-    val onRequestPermissions: () -> Unit = remember(permissionLauncher, viewModel) {
-        { permissionLauncher.launch(viewModel.requiredPermissions) }
+    val onRequestPermissions: () -> Unit = remember(permissionLauncher, viewModel, openManagePermissions) {
+        {
+            runCatching {
+                permissionLauncher.launch(viewModel.requiredPermissions)
+            }.onFailure {
+                openManagePermissions()
+            }
+            Unit
+        }
     }
 
     val onShowExplanation: (CalculationExplanation) -> Unit = remember {

@@ -231,6 +231,32 @@ class DashboardViewModelTest {
                 apiKey = "sk-test-key-to-wipe"
             )
         )
+        val fakeCrashRepo = object : com.pulsevault.app.core.crash.CrashReportRepository {
+            var report: com.pulsevault.app.core.crash.CrashReport? =
+                com.pulsevault.app.core.crash.CrashReport(
+                    fileName = "crash_test.txt",
+                    timestampIso = "2026-12-30T00:00:00Z",
+                    content = "java.lang.RuntimeException"
+                )
+            var discardCalls = 0
+            override fun getLatestCrash() = report
+            override fun discardAll() {
+                discardCalls++
+                report = null
+            }
+        }
+        val settingsStore = com.pulsevault.app.data.settings.InMemoryAppSettingsStore(
+            com.pulsevault.app.data.settings.AppSettings(
+                dailyWaterGoalMl = 3500,
+                adultAttestationAccepted = true,
+                nutritionProfile = com.pulsevault.app.domain.nutrition.NutritionProfile(
+                    ageYears = 34,
+                    heightCm = 180f,
+                    weightKg = 78f
+                )
+            )
+        )
+        var fullWipeCalled = false
         val stepsPermission = FakeHealthDataSource.PERMISSION_MAP.getValue(BiometricMetric.STEPS)
         val fake = FakeHealthDataSource(
             granted = setOf(stepsPermission),
@@ -244,12 +270,17 @@ class DashboardViewModelTest {
         val viewModel = DashboardViewModel(
             repository = HealthRepository(fake, store, fixedClock),
             clock = fixedClock,
-            aiConfigStore = aiStore
+            aiConfigStore = aiStore,
+            crashReportRepo = fakeCrashRepo,
+            appSettingsStore = settingsStore,
+            onFullLocalWipe = { fullWipeCalled = true }
         )
         advanceUntilIdle()
 
         assertTrue((viewModel.uiState.value as DashboardUiState.Ready).telemetry != null)
         assertEquals("sk-test-key-to-wipe", aiStore.load().apiKey)
+        assertTrue(viewModel.pendingCrashReport.value != null)
+        assertEquals(3500, viewModel.appSettings.value.dailyWaterGoalMl)
 
         viewModel.deleteAllLocalData()
         advanceUntilIdle()
@@ -261,6 +292,11 @@ class DashboardViewModelTest {
         assertEquals("", aiStore.load().apiKey)
         assertEquals(AiBackendMode.OFFLINE_RULE_BASED, aiStore.load().backendMode)
         assertFalse(aiStore.load().byokOptInEnabled)
+        assertEquals(1, fakeCrashRepo.discardCalls)
+        assertNull(viewModel.pendingCrashReport.value)
+        assertEquals(com.pulsevault.app.data.settings.AppSettings(), settingsStore.load())
+        assertEquals(com.pulsevault.app.data.settings.AppSettings(), viewModel.appSettings.value)
+        assertTrue(fullWipeCalled)
     }
 
     @Test

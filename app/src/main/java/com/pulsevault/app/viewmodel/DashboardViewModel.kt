@@ -80,7 +80,8 @@ class DashboardViewModel(
     private val crashReportRepo: CrashReportRepository? = null,
     private val httpTransport: HttpTransport = HttpUrlConnectionTransport(),
     private val appSettingsStore: AppSettingsStore = InMemoryAppSettingsStore(),
-    private val onWidgetsNeedRefresh: (() -> Unit)? = null
+    private val onWidgetsNeedRefresh: (() -> Unit)? = null,
+    private val onFullLocalWipe: (() -> Unit)? = null
 ) : ViewModel() {
 
     val requiredPermissions: Set<String> = repository.requiredPermissions()
@@ -433,6 +434,12 @@ class DashboardViewModel(
         viewModelScope.launch {
             repository.deleteAllLocalData()
             aiConfigStore.clear()
+            crashReportRepo?.discardAll()
+            _pendingCrashReport.value = null
+            appSettingsStore.clear()
+            val resetSettings = appSettingsStore.load()
+            _appSettings.value = resetSettings
+            onFullLocalWipe?.invoke()
             val today = LocalDate.now(clock)
             val resetConfig = AiConfig()
             val granted = lastKnownGranted
@@ -462,7 +469,7 @@ class DashboardViewModel(
             )
             _waterSummary.value = DailyWaterSummary(
                 date = today,
-                goalMl = _appSettings.value.dailyWaterGoalMl
+                goalMl = resetSettings.dailyWaterGoalMl
             )
             onWidgetsNeedRefresh?.invoke()
         }
@@ -864,8 +871,9 @@ class DashboardViewModel(
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     val dataSource = HealthConnectManager(appContext)
-                    val db = PulseVaultDatabase.getInstance(appContext)
-                    val localStore = RoomBiometricStore(db.pulseVaultDao())
+                    val localStore = RoomBiometricStore {
+                        PulseVaultDatabase.getInstance(appContext).pulseVaultDao()
+                    }
                     val repository = HealthRepository(dataSource, localStore)
                     val aiStore = EncryptedAiConfigStore(appContext)
                     val crashStore = CrashLogStore(appContext)
@@ -877,6 +885,9 @@ class DashboardViewModel(
                         appSettingsStore = settingsStore,
                         onWidgetsNeedRefresh = {
                             com.pulsevault.app.widget.WidgetRefreshHelper.refreshAllAsync(appContext)
+                        },
+                        onFullLocalWipe = {
+                            PulseVaultDatabase.resetCorruptedDatabase(appContext)
                         }
                     ) as T
                 }

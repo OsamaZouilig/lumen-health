@@ -19,12 +19,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -235,6 +237,8 @@ private fun MainActivityContent(
 @Composable
 private fun KeystoreRecoveryScreen(onResetDatabase: () -> Unit) {
     val palette = LocalPulseVaultColors.current
+    var showConfirmDialog by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -269,7 +273,7 @@ private fun KeystoreRecoveryScreen(onResetDatabase: () -> Unit) {
                     color = palette.inkSecondary
                 )
                 Button(
-                    onClick = onResetDatabase,
+                    onClick = { showConfirmDialog = true },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -287,6 +291,55 @@ private fun KeystoreRecoveryScreen(onResetDatabase: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (showConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmDialog = false },
+            containerColor = palette.cardSurface,
+            title = {
+                Text(
+                    text = lString(R.string.keystore_reset_confirm_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.inkPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Text(
+                    text = lString(R.string.keystore_reset_confirm_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.inkSecondary
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showConfirmDialog = false
+                        onResetDatabase()
+                    },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.dangerText,
+                        contentColor = androidx.compose.ui.graphics.Color.White
+                    )
+                ) {
+                    Text(
+                        text = lString(R.string.keystore_reset_confirm_action),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmDialog = false }) {
+                    Text(
+                        text = lString(R.string.common_cancel),
+                        color = palette.inkSecondary
+                    )
+                }
+            }
+        )
     }
 }
 

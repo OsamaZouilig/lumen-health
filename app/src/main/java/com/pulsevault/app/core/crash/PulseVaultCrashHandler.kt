@@ -5,10 +5,10 @@ import android.os.Build
 import java.time.Instant
 
 /**
- * Installs a custom [Thread.UncaughtExceptionHandler] that writes a sanitized stack trace
- * (app version, Android SDK, thread name, exception class names, and stack frames —
- * zero health data, zero API keys, redacted messages) to `filesDir/crashes/` and always
- * delegates to the previous default handler.
+ * Installs a custom [Thread.UncaughtExceptionHandler] that writes a strict class-and-frame
+ * stack trace (app version, Android SDK, thread name, exception/cause class names, and stack
+ * frames — zero exception messages, zero health data, zero API keys) to `filesDir/crashes/`
+ * and always delegates to the previous default handler.
  */
 class PulseVaultCrashHandler private constructor(
     private val crashLogStore: CrashLogStore,

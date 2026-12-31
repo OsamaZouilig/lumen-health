@@ -18,7 +18,8 @@ import javax.crypto.spec.GCMParameterSpec
  */
 class EncryptedAiConfigStore(context: Context) : AiConfigStore {
 
-    private val prefs = context.applicationContext.getSharedPreferences(
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(
         PREFS_NAME,
         Context.MODE_PRIVATE
     )
@@ -51,7 +52,14 @@ class EncryptedAiConfigStore(context: Context) : AiConfigStore {
 
     @Synchronized
     override fun clear() {
-        prefs.edit().clear().apply()
+        runCatching {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            if (keyStore.containsAlias(KEYSTORE_ALIAS)) {
+                keyStore.deleteEntry(KEYSTORE_ALIAS)
+            }
+        }
+        prefs.edit().clear().commit()
+        runCatching { appContext.deleteSharedPreferences(PREFS_NAME) }
     }
 
     private fun putEncryptedField(

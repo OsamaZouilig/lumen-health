@@ -40,82 +40,85 @@ object KeystoreExceptionClassifier {
     }
 }
 
-/**
- * Generates and stores a cryptographically random 256-bit SQLCipher passphrase wrapped
- * by a non-exportable Android Keystore AES/GCM/NoPadding key.
- *
- * If the Keystore key is invalidated or removed, throws [KeystoreKeyLostException] instead of
- * silently generating a mismatched key or crashing in an unrecoverable loop.
- */
-class DatabaseKeyManager(context: Context) {
+internal interface KeyMetadataStore {
+    fun readIv(): String?
+    fun readCiphertext(): String?
+    fun write(ivBase64: String, ciphertextBase64: String)
+    fun clear()
+}
 
-    private val prefs = context.applicationContext.getSharedPreferences(
-        PREFS_NAME,
-        Context.MODE_PRIVATE
-    )
+internal interface KeystoreBackend {
+    fun hasMasterKey(): Boolean
+    fun encrypt(plaintext: ByteArray): Pair<ByteArray, ByteArray>
+    fun decrypt(iv: ByteArray, ciphertext: ByteArray): ByteArray
+    fun deleteMasterKey()
+}
 
-    @Synchronized
-    fun getOrCreatePassphrase(): ByteArray {
-        val rawKey = loadOrGenerateRawKey()
-        return try {
-            toAsciiHexBytes(rawKey)
-        } finally {
-            rawKey.fill(0)
-        }
-    }
+private class SharedPrefsKeyMetadataStore(
+    private val appContext: Context
+) : KeyMetadataStore {
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    @Synchronized
-    fun resetKeyAndMetadata() {
-        runCatching {
-            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-            if (keyStore.containsAlias(KEYSTORE_ALIAS)) {
-                keyStore.deleteEntry(KEYSTORE_ALIAS)
-            }
-        }
-        prefs.edit().clear().commit()
-    }
+    override fun readIv(): String? = prefs.getString(KEY_IV, null)
 
-    private fun loadOrGenerateRawKey(): ByteArray {
-        val encodedIv = prefs.getString(KEY_IV, null)
-        val encodedCiphertext = prefs.getString(KEY_CIPHERTEXT, null)
+    override fun readCiphertext(): String? = prefs.getString(KEY_CIPHERTEXT, null)
 
-        if (encodedIv != null && encodedCiphertext != null) {
-            if (!hasMasterKey()) {
-                throw KeystoreKeyLostException(
-                    "Android Keystore master key is missing for the existing encrypted database."
-                )
-            }
-            return try {
-                decrypt(
-                    iv = Base64.decode(encodedIv, Base64.NO_WRAP),
-                    ciphertext = Base64.decode(encodedCiphertext, Base64.NO_WRAP)
-                )
-            } catch (e: Exception) {
-                if (e is GeneralSecurityException || KeystoreExceptionClassifier.isKeyLoss(e)) {
-                    throw KeystoreKeyLostException("Unable to unwrap local database key.", e)
-                }
-                throw e
-            }
-        }
-
-        val randomKey = ByteArray(PASSPHRASE_BYTES)
-        SecureRandom().nextBytes(randomKey)
-        val (iv, ciphertext) = encrypt(randomKey)
-
+    override fun write(ivBase64: String, ciphertextBase64: String) {
         prefs.edit()
-            .putString(KEY_IV, Base64.encodeToString(iv, Base64.NO_WRAP))
-            .putString(KEY_CIPHERTEXT, Base64.encodeToString(ciphertext, Base64.NO_WRAP))
-            .apply()
-
-        return randomKey
+            .putString(KEY_IV, ivBase64)
+            .putString(KEY_CIPHERTEXT, ciphertextBase64)
+            .commit()
     }
 
-    private fun hasMasterKey(): Boolean {
+    override fun clear() {
+        prefs.edit().clear().commit()
+        runCatching { appContext.deleteSharedPreferences(PREFS_NAME) }
+    }
+
+    companion object {
+        const val PREFS_NAME = "pulsevault_keystore_prefs"
+        private const val KEY_IV = "db_key_iv"
+        private const val KEY_CIPHERTEXT = "db_key_ciphertext"
+    }
+}
+
+private class AndroidKeystoreBackend : KeystoreBackend {
+    override fun hasMasterKey(): Boolean {
         return try {
             val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
             keyStore.containsAlias(KEYSTORE_ALIAS)
         } catch (e: GeneralSecurityException) {
             throw KeystoreKeyLostException("Unable to inspect Android Keystore.", e)
+        }
+    }
+
+    override fun encrypt(plaintext: ByteArray): Pair<ByteArray, ByteArray> {
+        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
+        try {
+            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateMasterKey())
+        } catch (e: KeyPermanentlyInvalidatedException) {
+            throw KeystoreKeyLostException("Android Keystore key permanently invalidated.", e)
+        } catch (e: UnrecoverableKeyException) {
+            throw KeystoreKeyLostException("Android Keystore key unrecoverable.", e)
+        } catch (e: GeneralSecurityException) {
+            throw KeystoreKeyLostException("Android Keystore encryption unavailable.", e)
+        }
+        return cipher.iv to cipher.doFinal(plaintext)
+    }
+
+    override fun decrypt(iv: ByteArray, ciphertext: ByteArray): ByteArray {
+        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
+        val spec = GCMParameterSpec(GCM_TAG_BITS, iv)
+        cipher.init(Cipher.DECRYPT_MODE, getOrCreateMasterKey(), spec)
+        return cipher.doFinal(ciphertext)
+    }
+
+    override fun deleteMasterKey() {
+        runCatching {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            if (keyStore.containsAlias(KEYSTORE_ALIAS)) {
+                keyStore.deleteEntry(KEYSTORE_ALIAS)
+            }
         }
     }
 
@@ -144,23 +147,126 @@ class DatabaseKeyManager(context: Context) {
         return generator.generateKey()
     }
 
-    private fun encrypt(plaintext: ByteArray): Pair<ByteArray, ByteArray> {
-        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
-        try {
-            cipher.init(Cipher.ENCRYPT_MODE, getOrCreateMasterKey())
-        } catch (e: KeyPermanentlyInvalidatedException) {
-            throw KeystoreKeyLostException("Android Keystore key permanently invalidated.", e)
-        } catch (e: UnrecoverableKeyException) {
-            throw KeystoreKeyLostException("Android Keystore key unrecoverable.", e)
+    companion object {
+        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        private const val KEYSTORE_ALIAS = "pulsevault_sqlcipher_kek"
+        private const val AES_GCM_TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val GCM_TAG_BITS = 128
+    }
+}
+
+/**
+ * Generates and stores a cryptographically random 256-bit SQLCipher passphrase wrapped
+ * by a non-exportable Android Keystore AES/GCM/NoPadding key.
+ *
+ * Missing, partial, or corrupted metadata — or an invalidated/missing Keystore key —
+ * throws [KeystoreKeyLostException] instead of silently generating a replacement key
+ * or deleting/overwriting an existing encrypted SQLCipher database.
+ */
+class DatabaseKeyManager internal constructor(
+    private val metadataStore: KeyMetadataStore,
+    private val keystoreBackend: KeystoreBackend,
+    private val databaseFileExists: () -> Boolean,
+    private val base64Encode: (ByteArray) -> String,
+    private val base64Decode: (String) -> ByteArray
+) {
+
+    constructor(context: Context) : this(
+        metadataStore = SharedPrefsKeyMetadataStore(context.applicationContext),
+        keystoreBackend = AndroidKeystoreBackend(),
+        databaseFileExists = {
+            context.applicationContext.getDatabasePath(PulseVaultDatabase.DB_NAME).exists()
+        },
+        base64Encode = { bytes -> Base64.encodeToString(bytes, Base64.NO_WRAP) },
+        base64Decode = { encoded -> Base64.decode(encoded, Base64.NO_WRAP) }
+    )
+
+    @Synchronized
+    fun getOrCreatePassphrase(): ByteArray {
+        val rawKey = loadOrGenerateRawKey()
+        return try {
+            toAsciiHexBytes(rawKey)
+        } finally {
+            rawKey.fill(0)
         }
-        return cipher.iv to cipher.doFinal(plaintext)
     }
 
-    private fun decrypt(iv: ByteArray, ciphertext: ByteArray): ByteArray {
-        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
-        val spec = GCMParameterSpec(GCM_TAG_BITS, iv)
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateMasterKey(), spec)
-        return cipher.doFinal(ciphertext)
+    @Synchronized
+    fun resetKeyAndMetadata() {
+        keystoreBackend.deleteMasterKey()
+        metadataStore.clear()
+    }
+
+    private fun loadOrGenerateRawKey(): ByteArray {
+        val encodedIv = metadataStore.readIv()
+        val encodedCiphertext = metadataStore.readCiphertext()
+        val hasIv = !encodedIv.isNullOrBlank()
+        val hasCiphertext = !encodedCiphertext.isNullOrBlank()
+
+        // Partial metadata (one value present, one missing/blank) is never safe to regenerate over.
+        if (hasIv != hasCiphertext) {
+            throw KeystoreKeyLostException(
+                "Keystore key metadata is incomplete (partial IV/ciphertext)."
+            )
+        }
+
+        // Both absent: only generate a fresh key when no encrypted database file exists yet.
+        if (!hasIv && !hasCiphertext) {
+            if (databaseFileExists()) {
+                throw KeystoreKeyLostException(
+                    "Encrypted database exists but Keystore metadata is missing."
+                )
+            }
+            val randomKey = ByteArray(PASSPHRASE_BYTES)
+            SecureRandom().nextBytes(randomKey)
+            val (iv, ciphertext) = keystoreBackend.encrypt(randomKey)
+            metadataStore.write(
+                ivBase64 = base64Encode(iv),
+                ciphertextBase64 = base64Encode(ciphertext)
+            )
+            return randomKey
+        }
+
+        // Both present: strictly decode, validate, and decrypt.
+        val iv = try {
+            base64Decode(encodedIv!!)
+        } catch (e: IllegalArgumentException) {
+            throw KeystoreKeyLostException("Keystore key metadata is corrupted (invalid IV encoding).", e)
+        }
+        val ciphertext = try {
+            base64Decode(encodedCiphertext!!)
+        } catch (e: IllegalArgumentException) {
+            throw KeystoreKeyLostException("Keystore key metadata is corrupted (invalid ciphertext encoding).", e)
+        }
+
+        if (iv.size != GCM_IV_BYTES || ciphertext.size < PASSPHRASE_BYTES + GCM_TAG_BYTES) {
+            throw KeystoreKeyLostException("Keystore key metadata is corrupted (invalid length).")
+        }
+
+        if (!keystoreBackend.hasMasterKey()) {
+            throw KeystoreKeyLostException(
+                "Android Keystore master key is missing for the existing encrypted database."
+            )
+        }
+
+        val rawKey = try {
+            keystoreBackend.decrypt(iv = iv, ciphertext = ciphertext)
+        } catch (e: Exception) {
+            if (e is GeneralSecurityException ||
+                e is IllegalArgumentException ||
+                KeystoreExceptionClassifier.isKeyLoss(e)
+            ) {
+                throw KeystoreKeyLostException("Unable to unwrap local database key.", e)
+            }
+            throw e
+        }
+
+        if (rawKey.size != PASSPHRASE_BYTES) {
+            rawKey.fill(0)
+            throw KeystoreKeyLostException("Unwrapped database key has unexpected length.")
+        }
+
+        return rawKey
     }
 
     /**
@@ -179,13 +285,8 @@ class DatabaseKeyManager(context: Context) {
     }
 
     companion object {
-        private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        private const val KEYSTORE_ALIAS = "pulsevault_sqlcipher_kek"
-        private const val AES_GCM_TRANSFORMATION = "AES/GCM/NoPadding"
-        private const val GCM_TAG_BITS = 128
-        private const val PASSPHRASE_BYTES = 32
-        private const val PREFS_NAME = "pulsevault_keystore_prefs"
-        private const val KEY_IV = "db_key_iv"
-        private const val KEY_CIPHERTEXT = "db_key_ciphertext"
+        internal const val PASSPHRASE_BYTES = 32
+        internal const val GCM_IV_BYTES = 12
+        internal const val GCM_TAG_BYTES = 16
     }
 }

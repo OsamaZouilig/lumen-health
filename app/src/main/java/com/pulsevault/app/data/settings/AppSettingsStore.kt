@@ -39,6 +39,7 @@ data class AppSettings(
 interface AppSettingsStore {
     fun load(): AppSettings
     fun save(settings: AppSettings)
+    fun clear()
 }
 
 class InMemoryAppSettingsStore(
@@ -48,10 +49,14 @@ class InMemoryAppSettingsStore(
     override fun save(settings: AppSettings) {
         current = settings
     }
+    override fun clear() {
+        current = AppSettings()
+    }
 }
 
 class SharedPrefsAppSettingsStore(context: Context) : AppSettingsStore {
-    private val prefs = context.applicationContext.getSharedPreferences(
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(
         PREFS_NAME,
         Context.MODE_PRIVATE
     )
@@ -141,6 +146,11 @@ class SharedPrefsAppSettingsStore(context: Context) : AppSettingsStore {
         if (p.heightCm != null) editor.putFloat(KEY_NUT_HEIGHT, p.heightCm) else editor.remove(KEY_NUT_HEIGHT)
         if (p.weightKg != null) editor.putFloat(KEY_NUT_WEIGHT, p.weightKg) else editor.remove(KEY_NUT_WEIGHT)
         editor.apply()
+    }
+
+    override fun clear() {
+        prefs.edit().clear().commit()
+        runCatching { appContext.deleteSharedPreferences(PREFS_NAME) }
     }
 
     companion object {

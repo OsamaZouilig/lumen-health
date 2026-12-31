@@ -171,6 +171,9 @@
     <string name="keystore_recovery_title">Clave de cifrado local no disponible</string>
     <string name="keystore_recovery_body">Android Keystore ya no puede desbloquear tu base de datos local cifrada (por ejemplo, tras un restablecimiento de seguridad o cambio del sistema). Puedes restablecer la base local para continuar. Tus registros de Health Connect no se ven afectados.</string>
     <string name="keystore_recovery_button">Restablecer base local</string>
+    <string name="keystore_reset_confirm_title">¿Eliminar permanentemente los datos locales?</string>
+    <string name="keystore_reset_confirm_body">Esta acción eliminará permanente e irreversiblemente tu base de datos local cifrada (resúmenes, puntuaciones, hidratación, comidas y diario de hábitos). Tus datos de Health Connect no se verán afectados. Esta acción no se puede deshacer.</string>
+    <string name="keystore_reset_confirm_action">Eliminar y restablecer</string>
     <string name="ai_followup_placeholder">Haz una pregunta de seguimiento…</string>
     <string name="ai_followup_send">Enviar</string>
     <string name="ai_followup_sending">Enviando…</string>

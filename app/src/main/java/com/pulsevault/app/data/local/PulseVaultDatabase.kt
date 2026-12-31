@@ -24,7 +24,7 @@ abstract class PulseVaultDatabase : RoomDatabase() {
     abstract fun pulseVaultDao(): PulseVaultDao
 
     companion object {
-        private const val DB_NAME = "pulsevault_encrypted.db"
+        internal const val DB_NAME = "pulsevault_encrypted.db"
 
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {

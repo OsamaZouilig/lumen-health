@@ -171,6 +171,9 @@
     <string name="keystore_recovery_title">Clé de chiffrement locale indisponible</string>
     <string name="keystore_recovery_body">Android Keystore ne peut plus déverrouiller votre base locale chiffrée (par exemple après une réinitialisation de sécurité ou une mise à jour système). Vous pouvez réinitialiser la base locale pour continuer. Vos données Health Connect restent intactes.</string>
     <string name="keystore_recovery_button">Réinitialiser la base locale</string>
+    <string name="keystore_reset_confirm_title">Supprimer définitivement les données locales ?</string>
+    <string name="keystore_reset_confirm_body">Cette action supprimera définitivement et de manière irréversible votre base locale chiffrée (résumés, scores, hydratation, repas et journal d\'habitudes). Vos données Health Connect restent intactes. Cette action est irréversible.</string>
+    <string name="keystore_reset_confirm_action">Supprimer et réinitialiser</string>
     <string name="ai_followup_placeholder">Poser une question de suivi…</string>
     <string name="ai_followup_send">Envoyer</string>
     <string name="ai_followup_sending">Envoi…</string>

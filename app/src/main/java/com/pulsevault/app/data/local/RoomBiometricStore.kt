@@ -1,8 +1,13 @@
 package com.pulsevault.app.data.local
 
 class RoomBiometricStore(
-    private val dao: PulseVaultDao
+    private val daoProvider: () -> PulseVaultDao
 ) : LocalBiometricStore {
+
+    constructor(dao: PulseVaultDao) : this({ dao })
+
+    private val dao: PulseVaultDao
+        get() = daoProvider()
 
     override suspend fun upsertDay(snapshot: DailySnapshotEntity, score: DailyScoreEntity) {
         dao.upsertDay(snapshot, score)

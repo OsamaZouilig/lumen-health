@@ -113,7 +113,7 @@ class ByokOpenAiProviderTest {
         val config = AiConfig(
             backendMode = AiBackendMode.BYOK_OPENAI,
             byokOptInEnabled = true,
-            baseUrl = "http://192.168.1.50:11434/v1",
+            baseUrl = "http://127.0.0.1:11434/v1",
             modelName = "llama3.2:3b",
             apiKey = ""
         )
@@ -125,7 +125,7 @@ class ByokOpenAiProviderTest {
     }
 
     @Test
-    fun cleartextHttp_blockedForPublicHost_allowedForLanOllamaWithoutKey() = runTest {
+    fun cleartextHttp_blockedForPublicAndLanHosts_allowedOnlyForLoopbackWhenEnabled() = runTest {
         val transport = object : HttpTransport {
             override suspend fun postJson(url: String, headers: Map<String, String>, body: String): HttpResponse =
                 HttpResponse(200, """{"choices":[{"message":{"content":"OK"}}]}""")
@@ -147,10 +147,22 @@ class ByokOpenAiProviderTest {
             modelName = "llama3.2:3b",
             apiKey = ""
         )
-        val lanResult = ByokOpenAiProvider(lanHttp, transport).testConnection()
-        assertTrue(lanResult.isSuccess)
-        assertEquals("OK", lanResult.getOrNull())
-        assertEquals(InsightModeBadge.LAN_OLLAMA, lanHttp.resolveBadge())
+        assertTrue(ByokOpenAiProvider(lanHttp, transport, allowLoopbackCleartext = true).testConnection().isFailure)
+
+        val loopbackHttp = AiConfig(
+            backendMode = AiBackendMode.BYOK_OPENAI,
+            byokOptInEnabled = true,
+            baseUrl = "http://127.0.0.1:11434/v1",
+            modelName = "llama3.2:3b",
+            apiKey = ""
+        )
+        val loopbackResult = ByokOpenAiProvider(loopbackHttp, transport, allowLoopbackCleartext = true).testConnection()
+        assertTrue(loopbackResult.isSuccess)
+        assertEquals("OK", loopbackResult.getOrNull())
+        assertEquals(InsightModeBadge.LAN_OLLAMA, loopbackHttp.resolveBadge())
+
+        // Play flavor enforces HTTPS-only even on loopback.
+        assertTrue(ByokOpenAiProvider(loopbackHttp, transport, allowLoopbackCleartext = false).testConnection().isFailure)
     }
 
     @Test

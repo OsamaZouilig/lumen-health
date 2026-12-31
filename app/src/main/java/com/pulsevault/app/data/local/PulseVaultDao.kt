@@ -78,6 +78,15 @@ interface PulseVaultDao {
     @Query("SELECT * FROM journal_entries ORDER BY dateIso ASC")
     suspend fun getAllJournalEntries(): List<JournalEntryEntity>
 
+    @Upsert
+    suspend fun upsertNutritionProfile(entity: NutritionProfileEntity)
+
+    @Query("SELECT * FROM nutrition_profile WHERE id = 1 LIMIT 1")
+    suspend fun getNutritionProfile(): NutritionProfileEntity?
+
+    @Query("DELETE FROM nutrition_profile")
+    suspend fun clearNutritionProfile()
+
     @Query("DELETE FROM daily_snapshots")
     suspend fun clearSnapshots()
 
@@ -100,5 +109,6 @@ interface PulseVaultDao {
         clearWaterEntries()
         clearFoodLogs()
         clearJournalEntries()
+        clearNutritionProfile()
     }
 }

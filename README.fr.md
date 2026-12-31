@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.0](https://img.shields.io/badge/Version-1.3.0-7F569C)
+![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -14,11 +14,12 @@
 
 ## Transparence IA et avertissement
 
-> **Pas un dispositif médical.** Lumen Health est destinée exclusivement au bien-être général et à l'information personnelle (Règlement UE MDR considérant 19 / FDA General Wellness Category 1). Elle ne vise pas à diagnostiquer, traiter, guérir ou prévenir une quelconque affection et ne remplace jamais l'avis d'un professionnel de santé qualifié. Consultez [DISCLAIMER.md](DISCLAIMER.md) (la version française prévaut en France conformément à la *Loi Toubon*).
+> **Application de bien-être général — ni un dispositif médical certifié ni évalué.** Selon notre propre évaluation, Lumen Health est destinée exclusivement au bien-être général et à l'information personnelle. Elle n'est pas un dispositif médical certifié, homologué ni évalué, ne vise pas à diagnostiquer, traiter, guérir ou prévenir une quelconque affection et ne remplace jamais l'avis d'un professionnel de santé qualifié. Consultez [DISCLAIMER.md](DISCLAIMER.md) (la version française prévaut en France conformément à la *Loi Toubon*).
 
 - **Assistant IA intégré (optionnel, désactivé par défaut) :**
   - Le mode par défaut est **Hors ligne (règles locales)** et n'effectue **aucune** requête réseau.
-  - Si vous activez explicitement **BYOK Cloud** ou **Ollama LAN**, l'assistant est clairement identifié comme une **IA automatisée — ni un humain ni un médecin** (Règlement européen sur l'IA, Art. 50).
+  - Si vous activez explicitement **BYOK Cloud** ou **Ollama local (loopback)**, l'assistant est clairement identifié comme une **IA automatisée — ni un humain ni un médecin** (Règlement européen sur l'IA, Art. 50).
+  - HTTP en clair est pris en charge uniquement sur **loopback** (`localhost` / `127.0.0.1`, ex. serveur sur l'appareil ou `adb reverse tcp:11434 tcp:11434`) dans la variante `github`. Les serveurs distants exigent HTTPS. La variante `play` est strictement HTTPS-only sans aucune exception en clair.
   - Les résumés sortants appliquent une **suppression des identifiants directs / minimisation des données** (aucun nom, e-mail, date, horodatage brut, GPS ni identifiant Health Connect). **Ce n'est pas une anonymisation juridique** avec une clé API cloud personnelle, car votre clé API et votre adresse IP relient les requêtes à votre compte fournisseur. Les réponses en texte libre contournent ce filtrage et sont transmises directement à l'endpoint configuré.
   - Les réponses générées par IA peuvent être inexactes et ne constituent jamais un avis médical.
 - **Développement assisté par IA :**
@@ -58,27 +59,27 @@ Les captures d'écran seront ajoutées dans `docs/screenshots/` :
 - JDK 17+ (ou le JBR fourni avec Android Studio)
 - Android SDK avec la plateforme API 37 et Build Tools `36.0.0`
 
-### Tests unitaires et compilation de l'APK Debug
+### Tests unitaires et compilation des livrables Release
 
 **macOS / Linux :**
 ```bash
-./gradlew testUniversalDebugUnitTest assembleUniversalDebug
+./gradlew testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 **Windows (PowerShell) :**
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-.\gradlew.bat testUniversalDebugUnitTest assembleUniversalDebug
+.\gradlew.bat testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 ### Installation sur appareil physique
 ```bash
-adb install -r "app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+adb install -r "app/build/outputs/apk/github/release/app-github-release.apk"
 ```
 
 ### Signature Release
-La signature release lit les identifiants depuis un fichier `keystore.properties` non suivi ou via les variables d'environnement (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). En leur absence, `assembleUniversalRelease` produit un APK non signé optimisé par R8.
+La signature release lit les identifiants depuis un fichier `keystore.properties` non suivi ou via les variables d'environnement (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). En leur absence, `assembleGithubRelease` / `bundlePlayRelease` produisent des artefacts non signés optimisés par R8.
 
 ---
 

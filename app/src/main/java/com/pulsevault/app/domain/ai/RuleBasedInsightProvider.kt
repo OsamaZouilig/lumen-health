@@ -33,10 +33,10 @@ class RuleBasedInsightProvider : HealthInsightProvider {
         languageTag: String
     ): Result<String> {
         val message = when (languageTag.take(2).lowercase(Locale.ROOT)) {
-            "fr" -> "Le mode Règles locales n'effectue aucun appel réseau. Activez BYOK / Ollama LAN dans les paramètres de confidentialité pour poser des questions de suivi."
-            "es" -> "El modo de reglas locales no realiza llamadas de red. Activa BYOK / Ollama LAN en los ajustes de privacidad para enviar preguntas de seguimiento."
-            "de" -> "Der lokale Regelmodus führt keine Netzwerkaufrufe aus. Aktiviere BYOK / LAN Ollama in den Datenschutzeinstellungen für Rückfragen."
-            else -> "Offline Rule-Based mode makes zero network calls. Switch to BYOK / LAN Ollama in Privacy settings to send free-text follow-up questions."
+            "fr" -> "Le mode Règles locales n'effectue aucun appel réseau. Activez BYOK / Ollama local dans les paramètres de confidentialité pour poser des questions de suivi."
+            "es" -> "El modo de reglas locales no realiza llamadas de red. Activa BYOK / Ollama local en los ajustes de privacidad para enviar preguntas de seguimiento."
+            "de" -> "Der lokale Regelmodus führt keine Netzwerkaufrufe aus. Aktiviere BYOK / Lokales Ollama in den Datenschutzeinstellungen für Rückfragen."
+            else -> "Offline Rule-Based mode makes zero network calls. Switch to BYOK / Local Ollama in Privacy settings to send free-text follow-up questions."
         }
         return Result.failure(UnsupportedOperationException(message))
     }

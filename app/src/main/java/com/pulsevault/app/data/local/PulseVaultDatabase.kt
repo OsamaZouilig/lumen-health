@@ -14,9 +14,10 @@ import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
         DailyScoreEntity::class,
         WaterIntakeEntity::class,
         FoodLogEntity::class,
-        JournalEntryEntity::class
+        JournalEntryEntity::class,
+        NutritionProfileEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 abstract class PulseVaultDatabase : RoomDatabase() {
@@ -61,6 +62,14 @@ abstract class PulseVaultDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `nutrition_profile` (`id` INTEGER NOT NULL, `sex` TEXT NOT NULL, `ageYears` INTEGER, `heightCm` REAL, `weightKg` REAL, `activityLevel` TEXT NOT NULL, `goal` TEXT NOT NULL, `useManualTargets` INTEGER NOT NULL, `manualCaloriesKcal` INTEGER NOT NULL, `manualProteinG` INTEGER NOT NULL, `manualCarbsG` INTEGER NOT NULL, `manualFatG` INTEGER NOT NULL, `proteinPct` INTEGER NOT NULL, `carbsPct` INTEGER NOT NULL, `fatPct` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         @Volatile
         private var instance: PulseVaultDatabase? = null
 
@@ -91,7 +100,7 @@ abstract class PulseVaultDatabase : RoomDatabase() {
                 DB_NAME
             )
                 .openHelperFactory(factory)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
         }
     }

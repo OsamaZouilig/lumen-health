@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">Wie der Ruhepuls berechnet wird</string>
     <string name="home_hr_off">Aus</string>
     <string name="home_hr_no_data">Keine Daten</string>
-    <string name="home_hr_healthy">Im Bereich</string>
+    <string name="home_hr_healthy">Nahe am Basiswert</string>
     <string name="home_hr_active">Aktiv</string>
     <string name="home_rhr_label">RHR</string>
     <string name="home_hr_summary">MIN %1$s · Ø %2$s · MAX %3$s</string>
@@ -160,7 +160,7 @@
     <string name="ai_sheet_title">KI-Wellnesseinblicke</string>
     <string name="ai_badge_local_rule">LOKAL</string>
     <string name="ai_badge_byok_cloud">BYOK CLOUD</string>
-    <string name="ai_badge_lan_ollama">LAN OLLAMA</string>
+    <string name="ai_badge_lan_ollama">LOKALES OLLAMA</string>
     <string name="ai_badge_local_llm">LOKALES LLM</string>
     <string name="ai_intro_prompt">Tippe auf Einblick erzeugen für eine Auswertung aus datensparsamen Tageszahlen (ohne direkte Kennungen). Nur Wellness-Hinweise — niemals eine Diagnose.</string>
     <string name="ai_generate_button">Einblick erzeugen</string>
@@ -177,7 +177,7 @@
     <string name="ai_followup_placeholder">Rückfrage stellen…</string>
     <string name="ai_followup_send">Senden</string>
     <string name="ai_followup_sending">Sende…</string>
-    <string name="ai_followup_offline_notice">Der lokale Regelmodus sendet nichts ins Netz. Wechsle im Datenschutz auf BYOK / LAN Ollama für Rückfragen.</string>
+    <string name="ai_followup_offline_notice">Der lokale Regelmodus sendet nichts ins Netz. Wechsle im Datenschutz auf BYOK / Lokales Ollama für Rückfragen.</string>
     <string name="ai_followup_optin_notice">Aktiviere die optionalen KI-Anfragen im Datenschutz vor dem Senden.</string>
     <string name="ai_role_you">Du</string>
     <string name="ai_role_assistant">Einblick</string>
@@ -216,14 +216,14 @@
 
     <string name="privacy_ai_settings">KI-Einstellungen</string>
     <string name="privacy_ai_offline">Lokale Regeln</string>
-    <string name="privacy_ai_byok">BYOK / LAN Ollama</string>
-    <string name="privacy_ai_http_warning">Hinweis: http:// ist NICHT TLS-verschlüsselt. Nur im vertrauenswürdigen Heim-LAN nutzen (z. B. lokales Ollama).</string>
+    <string name="privacy_ai_byok">BYOK / Lokales Ollama</string>
+    <string name="privacy_ai_http_warning">Klartext-HTTP ist nur auf Loopback zulässig (127.0.0.1 / localhost, z. B. auf dem Gerät oder via adb reverse tcp:11434 tcp:11434). Entfernte Server erfordern HTTPS.</string>
     <string name="privacy_ai_optin_title">Opt-in KI-Anfragen aktivieren</string>
     <string name="privacy_ai_optin_sub_fmt">Datensparsame Zahlen ohne direkte Kennungen gehen nur auf Tippen an %1$s.</string>
     <string name="privacy_ai_endpoint_placeholder">dein konfigurierter Server</string>
     <string name="privacy_ai_base_url">Basis-URL</string>
     <string name="privacy_ai_model_name">Modellname</string>
-    <string name="privacy_ai_api_key">API-Key (optional für LAN Ollama)</string>
+    <string name="privacy_ai_api_key">API-Key (optional für Loopback-Ollama)</string>
     <string name="privacy_ai_save">Speichern</string>
     <string name="privacy_ai_test">Testen</string>
     <string name="privacy_ai_testing">Teste…</string>
@@ -267,10 +267,10 @@
     <string name="crash_no_share_handler">Keine Teilen-App gefunden; kopiert.</string>
 
     <!-- Permissions Rationale Activity -->
-    <string name="rationale_body">Lumen Health nutzt reinen Lesezugriff auf Health Connect zur lokalen Berechnung von Wellnesswerten. Alle Tagesdaten liegen verschlüsselt in Room + SQLCipher (AES-256), geschützt durch den Android Keystore und ohne Cloud-Backup. Netzwerkzugriff erfolgt nur bei explizitem Opt-in für BYOK / LAN Ollama mit datensparsamen Zahlen ohne direkte Kennungen.</string>
+    <string name="rationale_body">Lumen Health nutzt reinen Lesezugriff auf Health Connect zur lokalen Berechnung von Wellnesswerten. Alle Tagesdaten liegen verschlüsselt in Room + SQLCipher (AES-256), geschützt durch den Android Keystore und ohne Cloud-Backup. Netzwerkzugriff erfolgt nur bei explizitem Opt-in für BYOK / Lokales Ollama mit datensparsamen Zahlen ohne direkte Kennungen.</string>
     <string name="rationale_guarantees_title">Datenschutzgarantien</string>
     <string name="rationale_guarantee_1">• Nur Lesezugriff (schreibt oder löscht nichts)</string>
-    <string name="rationale_guarantee_2">• Netzwerk: nur Opt-in BYOK / LAN Ollama</string>
+    <string name="rationale_guarantee_2">• Netzwerk: nur Opt-in BYOK / Lokales Ollama</string>
     <string name="rationale_guarantee_3">• Keine Analyse, Werbung oder Auto-Reports</string>
     <string name="rationale_guarantee_4">• Kein Cloud-Backup oder Geräteübertrag</string>
     <string name="rationale_guarantee_5">• Teilrechte werden sicher unterstützt</string>
@@ -392,7 +392,7 @@
     <!-- Compliance, EU AI Act Art. 50, 18+ Attestation & Licenses -->
     <string name="ai_act_banner">KI-Assistent (Automatisiert — Kein Mensch oder Arzt)</string>
     <string name="byok_optin_dialog_title">Datenschutzhinweis externe KI</string>
-    <string name="byok_optin_dialog_body">Externe Cloud-BYOK-Anfragen sind für den Anbieter NICHT anonym: dein API-Key und deine IP-Adresse verknüpfen Anfragen mit deinem Konto. Es erfolgt nur eine Datenminimierung ohne direkte Kennungen. Für volle Privatsphäre nutze LAN Ollama oder den Offline-Modus.</string>
+    <string name="byok_optin_dialog_body">Externe Cloud-BYOK-Anfragen sind für den Anbieter NICHT anonym: dein API-Key und deine IP-Adresse verknüpfen Anfragen mit deinem Konto. Es erfolgt nur eine Datenminimierung ohne direkte Kennungen. Für volle Privatsphäre nutze Loopback-Ollama oder den Offline-Modus.</string>
     <string name="byok_optin_dialog_confirm">Verstanden, aktivieren</string>
     <string name="attestation_title">Bevor es losgeht</string>
     <string name="attestation_body">Lumen Health ist ein lokales Tool für allgemeines Wohlbefinden — kein Medizinprodukt. Alle Daten bleiben verschlüsselt auf diesem Gerät. Geburtsdatum oder Name werden nicht erfasst.</string>

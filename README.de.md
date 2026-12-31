@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.0](https://img.shields.io/badge/Version-1.3.0-7F569C)
+![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -14,11 +14,12 @@
 
 ## KI-Transparenz & Haftungsausschluss
 
-> **Kein Medizinprodukt.** Lumen Health dient ausschließlich dem allgemeinen Wohlbefinden und der persönlichen Information (EU-MDR Erwägungsgrund 19 / FDA General Wellness Category 1). Es ist nicht dazu bestimmt, gesundheitliche Beschwerden zu diagnostizieren, zu behandeln, zu heilen oder zu verhindern, und ersetzt niemals den Rat medizinischen Fachpersonals. Siehe [DISCLAIMER.md](DISCLAIMER.md) für vollständige Hinweise.
+> **Allgemeine Wellness-App — kein zertifiziertes oder bewertetes Medizinprodukt.** Nach unserer eigenen Einschätzung dient Lumen Health ausschließlich dem allgemeinen Wohlbefinden und der persönlichen Information. Sie ist kein zertifiziertes, zugelassenes oder bewertetes Medizinprodukt, ist nicht dazu bestimmt, gesundheitliche Beschwerden zu diagnostizieren, zu behandeln, zu heilen oder zu verhindern, und ersetzt niemals den Rat medizinischen Fachpersonals. Siehe [DISCLAIMER.md](DISCLAIMER.md) für vollständige Hinweise.
 
 - **Integrierter KI-Assistent (optional, standardmäßig deaktiviert):**
   - Der Standardmodus ist **Offline (regelbasiert)** und führt **keinerlei** Netzwerkaufrufe aus.
-  - Wenn du **BYOK Cloud** oder **LAN Ollama** ausdrücklich aktivierst, wird der Assistent klar als **automatisierte KI — kein Mensch und kein Arzt** gekennzeichnet (EU AI Act Art. 50).
+  - Wenn du **BYOK Cloud** oder **Lokales Ollama (Loopback)** ausdrücklich aktivierst, wird der Assistent klar als **automatisierte KI — kein Mensch und kein Arzt** gekennzeichnet (EU AI Act Art. 50).
+  - Klartext-HTTP wird in der `github`-Variante ausschließlich auf **Loopback** (`localhost` / `127.0.0.1`, z. B. Server auf dem Gerät oder `adb reverse tcp:11434 tcp:11434`) unterstützt. Entfernte Server erfordern HTTPS. Die `play`-Variante ist strikt HTTPS-only ohne jede Klartext-Ausnahme.
   - Ausgehende Zusammenfassungen nutzen **Entfernung direkter Kennungen / Datenminimierung** (keine Namen, E-Mails, Daten, rohen Zeitstempel, GPS- oder Health-Connect-IDs). **Dies ist keine rechtliche Anonymisierung** bei Nutzung eines persönlichen Cloud-API-Schlüssels, da dein API-Schlüssel und deine IP-Adresse Anfragen mit deinem Anbieterkonto verknüpfen. Freitext-Antworten umgehen diese Filterung und gehen direkt an den konfigurierten Endpunkt.
   - KI-Antworten können ungenau sein und stellen niemals eine medizinische Beratung dar.
 - **KI-unterstützte Entwicklung:**
@@ -58,27 +59,27 @@ Screenshots werden in `docs/screenshots/` veröffentlicht:
 - JDK 17+ (oder das gebündelte JBR von Android Studio)
 - Android SDK mit API-37-Plattform und Build Tools `36.0.0`
 
-### Unit-Tests ausführen & Debug-APK erstellen
+### Unit-Tests ausführen & Release-Artefakte erstellen
 
 **macOS / Linux:**
 ```bash
-./gradlew testUniversalDebugUnitTest assembleUniversalDebug
+./gradlew testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 **Windows (PowerShell):**
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-.\gradlew.bat testUniversalDebugUnitTest assembleUniversalDebug
+.\gradlew.bat testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 ### Auf einem physischen Gerät installieren
 ```bash
-adb install -r "app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+adb install -r "app/build/outputs/apk/github/release/app-github-release.apk"
 ```
 
 ### Release-Signierung
-Die Release-Signierung liest Zugangsdaten aus einer nicht versionierten `keystore.properties` oder Umgebungsvariablen (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). Fehlen diese, erstellt `assembleUniversalRelease` eine unsignierte, R8-optimierte APK.
+Die Release-Signierung liest Zugangsdaten aus einer nicht versionierten `keystore.properties` oder Umgebungsvariablen (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). Fehlen diese, erstellen `assembleGithubRelease` / `bundlePlayRelease` unsignierte, R8-optimierte Artefakte.
 
 ---
 

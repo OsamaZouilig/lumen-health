@@ -3,7 +3,7 @@ package com.pulsevault.app.domain.ai
 enum class InsightModeBadge(val label: String) {
     LOCAL_RULE("LOCAL RULE"),
     BYOK_CLOUD("BYOK CLOUD"),
-    LAN_OLLAMA("LAN OLLAMA"),
+    LAN_OLLAMA("LOCAL OLLAMA"),
     LOCAL_LLM("LOCAL LLM")
 }
 
@@ -21,7 +21,7 @@ data class AiConfig(
 ) {
     fun resolveBadge(): InsightModeBadge = when (backendMode) {
         AiBackendMode.OFFLINE_RULE_BASED -> InsightModeBadge.LOCAL_RULE
-        AiBackendMode.BYOK_OPENAI -> if (ByokOpenAiProvider.isLanEndpoint(baseUrl)) {
+        AiBackendMode.BYOK_OPENAI -> if (ByokOpenAiProvider.isLoopbackEndpoint(baseUrl)) {
             InsightModeBadge.LAN_OLLAMA
         } else {
             InsightModeBadge.BYOK_CLOUD
@@ -42,7 +42,7 @@ data class InsightChatMessage(
 /**
  * Decoupled AI insight provider contract.
  * UI and ViewModel depend solely on this interface so local rule-based, BYOK cloud,
- * LAN Ollama, or future on-device LLM backends remain cleanly interchangeable.
+ * loopback Ollama, or future on-device LLM backends remain cleanly interchangeable.
  */
 interface HealthInsightProvider {
     val id: String

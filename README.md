@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.0](https://img.shields.io/badge/Version-1.3.0-7F569C)
+![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -14,11 +14,12 @@
 
 ## AI Transparency & Disclaimer
 
-> **Not a medical device.** Lumen Health is intended for general wellness and personal informational purposes only (EU MDR Recital 19 / FDA General Wellness Category 1). It is not intended to diagnose, treat, cure, or prevent any medical condition, and never replaces advice from a qualified healthcare professional. See [DISCLAIMER.md](DISCLAIMER.md) for full details.
+> **General wellness app — not a certified or evaluated medical device.** In our assessment, Lumen Health is intended for general wellness and personal informational purposes only. It is not a certified, cleared, or evaluated medical device, is not intended to diagnose, treat, cure, or prevent any medical condition, and never replaces advice from a qualified healthcare professional. See [DISCLAIMER.md](DISCLAIMER.md) for full details.
 
 - **In-App AI Assistant (Optional, Disabled by Default):**
   - The default mode is **Offline Rule-Based**, which makes **zero** network calls.
-  - If you explicitly opt into **BYOK Cloud AI** or **LAN Ollama**, the assistant is clearly labeled as **automated AI — not a human or clinician** (EU AI Act Art. 50).
+  - If you explicitly opt into **BYOK Cloud AI** or **Local Ollama (loopback)**, the assistant is clearly labeled as **automated AI — not a human or clinician** (EU AI Act Art. 50).
+  - Plain HTTP is supported strictly on **loopback** (`localhost` / `127.0.0.1`, e.g., an on-device server or `adb reverse tcp:11434 tcp:11434`) in the `github` flavor. Remote servers require HTTPS. The `play` flavor is strictly HTTPS-only with zero cleartext exceptions.
   - Outgoing summary prompts use **direct-identifier stripping / data minimization** (no names, emails, dates, raw timestamps, GPS, or Health Connect IDs). **This is not legal anonymization** when using a personal cloud API key, because your API key and IP address link requests to your provider account. Free-text follow-ups bypass stripping and are sent directly to your configured endpoint.
   - AI outputs may be inaccurate and never constitute medical advice.
 - **AI-Assisted Development:**
@@ -58,27 +59,27 @@ Screenshots will be published in `docs/screenshots/`:
 - JDK 17+ (or Android Studio's bundled JBR)
 - Android SDK with API 37 platform and Build Tools `36.0.0`
 
-### Run Unit Tests & Build Debug APK
+### Run Unit Tests & Build Release Artifacts
 
 **macOS / Linux:**
 ```bash
-./gradlew testUniversalDebugUnitTest assembleUniversalDebug
+./gradlew testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 **Windows (PowerShell):**
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-.\gradlew.bat testUniversalDebugUnitTest assembleUniversalDebug
+.\gradlew.bat testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 ### Install on a Physical Device
 ```bash
-adb install -r "app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+adb install -r "app/build/outputs/apk/github/release/app-github-release.apk"
 ```
 
 ### Release Signing
-Release signing reads credentials from an untracked `keystore.properties` file or environment variables (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). When absent, `assembleUniversalRelease` builds an R8-shrunk unsigned APK cleanly.
+Release signing reads credentials from an untracked `keystore.properties` file or environment variables (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). When absent, `assembleGithubRelease` / `bundlePlayRelease` build R8-shrunk unsigned artifacts cleanly.
 
 ---
 

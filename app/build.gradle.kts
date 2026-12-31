@@ -32,7 +32,7 @@ val hasReleaseSigning = releaseStoreFile != null &&
 if (!hasReleaseSigning) {
     logger.lifecycle(
         "Lumen Health release signing not configured (missing keystore.properties or PULSEVAULT_* env vars). " +
-            "assembleUniversalRelease will output an unsigned APK."
+            "assembleGithubRelease / bundlePlayRelease will output unsigned artifacts."
     )
 }
 
@@ -45,17 +45,22 @@ android {
         applicationId = "com.pulsevault.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 11
-        versionName = "1.3.3"
+        versionCode = 12
+        versionName = "1.3.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     flavorDimensions += "distribution"
     productFlavors {
-        create("universal") {
+        create("github") {
             dimension = "distribution"
             isDefault = true
+            buildConfigField("boolean", "ALLOW_LOOPBACK_CLEARTEXT", "true")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ALLOW_LOOPBACK_CLEARTEXT", "false")
         }
     }
 

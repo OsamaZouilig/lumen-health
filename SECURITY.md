@@ -1,4 +1,4 @@
-# Security Policy — Lumen Health (`1.3.0`)
+# Security Policy — Lumen Health (`1.3.4`)
 
 ## Supported Versions
 
@@ -11,13 +11,14 @@
 
 Lumen Health is designed as an offline-first, zero-telemetry Android app where sensitive wellness data never leaves your device unless you explicitly opt into an external AI endpoint or run a manual SAF export.
 
-- **Database Encryption:** On-device Room database (v5, non-destructive migrations) encrypted with **SQLCipher (`net.zetetic:sqlcipher-android:4.22.0`, AES-256, Android 15+ 16 KB ELF page-size compliant)**. The random 256-bit passphrase is wrapped by a non-exportable **Android Keystore (`AES/GCM/NoPadding`)** key.
+- **Database Encryption:** On-device Room database (v6, non-destructive migrations) encrypted with **SQLCipher (`net.zetetic:sqlcipher-android:4.22.0`, AES-256, Android 15+ 16 KB ELF page-size compliant)**. The random 256-bit passphrase is wrapped by a non-exportable **Android Keystore (`AES/GCM/NoPadding`)** key. Optional nutrition profile inputs (height, weight, age) are stored strictly inside this encrypted database.
 - **Backup & Transfer Exclusion:** `android:allowBackup="false"`, `res/xml/backup_rules.xml`, and `res/xml/data_extraction_rules.xml` exclude `root`, `file`, `database`, and `sharedpref` from **both** `<cloud-backup>` and Android 12+ `<device-transfer>`.
 - **Authentication & Screen Protection:** Optional **Biometric / Device Credential App Lock** (`BiometricPrompt`), optional **Block Screenshots (`FLAG_SECURE`)**, and safe Glance widget gating (**Allow widgets while locked** defaults to `false`).
 - **Release Logcat Stripping:** `app/proguard-rules.pro` strips `android.util.Log.{v,d,i}` and `isLoggable` in release builds via `-assumenosideeffects` so health metrics never appear in Logcat.
 - **Network Transport & Opt-In AI Hardening:**
   - Zero network calls by default (**Offline Rule-Based** mode).
-  - No cleartext network traffic by default; `ByokOpenAiProvider` enforces HTTPS-only for public hosts and permits cleartext `http://` solely for RFC1918 / loopback LAN hosts (e.g., local Ollama) with an inline warning.
+  - Plain HTTP is blocked globally via `network_security_config.xml` (`<base-config cleartextTrafficPermitted="false" />`). In the `github` flavor, plain HTTP is allowed **strictly on loopback** (`localhost` / `127.0.0.1`, e.g., an on-device server or `adb reverse tcp:11434 tcp:11434`); remote servers require HTTPS. The `play` flavor is strictly **HTTPS-only** with zero cleartext exceptions.
+  - `ByokOpenAiProvider` enforces the same loopback/HTTPS policy in Kotlin and disables loopback cleartext completely when built with the `play` flavor.
   - External BYOK cloud opt-in requires explicit confirmation disclosing API-key and IP linkability. Outgoing payloads undergo direct-identifier stripping inside XML delimiters (`<minimized_daily_metrics>`, `<user_followup>`) with strict non-medical system-prompt refusals and an EU AI Act Art. 50 banner.
   - BYOK API keys, base URLs, and model names are encrypted via Android Keystore (`AES/GCM/NoPadding`) and wiped by **Delete all local data & API keys**.
 - **Sanitized Local Crash Logs:** Uncaught exceptions write only app version, SDK level, thread name, and a token-redacted stack trace to `filesDir/crashes/` (zero health data or API keys).

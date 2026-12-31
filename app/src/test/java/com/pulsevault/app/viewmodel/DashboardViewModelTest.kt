@@ -296,7 +296,31 @@ class DashboardViewModelTest {
         assertNull(viewModel.pendingCrashReport.value)
         assertEquals(com.pulsevault.app.data.settings.AppSettings(), settingsStore.load())
         assertEquals(com.pulsevault.app.data.settings.AppSettings(), viewModel.appSettings.value)
+        assertNull(store.nutritionProfileEntity)
         assertTrue(fullWipeCalled)
+    }
+
+    @Test
+    fun updateNutritionProfile_persistsInEncryptedStoreAndNotSharedPrefs() = runTest {
+        val store = FakeLocalBiometricStore()
+        val settingsStore = com.pulsevault.app.data.settings.InMemoryAppSettingsStore()
+        val viewModel = DashboardViewModel(
+            repository = HealthRepository(FakeHealthDataSource(granted = emptySet()), store, fixedClock),
+            clock = fixedClock,
+            appSettingsStore = settingsStore
+        )
+        advanceUntilIdle()
+
+        val profile = com.pulsevault.app.domain.nutrition.NutritionProfile(
+            ageYears = 31,
+            heightCm = 175f,
+            weightKg = 72f
+        )
+        viewModel.updateNutritionProfile(profile)
+        advanceUntilIdle()
+
+        assertEquals(profile, store.nutritionProfileEntity?.toDomain())
+        assertEquals(com.pulsevault.app.domain.nutrition.NutritionProfile(), settingsStore.load().nutritionProfile)
     }
 
     @Test
@@ -439,6 +463,7 @@ class DashboardViewModelTest {
         private val waterEntries = mutableListOf<WaterIntakeEntity>()
         private val foodLogs = mutableListOf<FoodLogEntity>()
         private val journalEntries = linkedMapOf<String, JournalEntryEntity>()
+        var nutritionProfileEntity: com.pulsevault.app.data.local.NutritionProfileEntity? = null
         private var nextWaterId = 1L
         private var nextFoodId = 1L
 
@@ -517,12 +542,20 @@ class DashboardViewModelTest {
         override suspend fun getAllJournalEntries(): List<JournalEntryEntity> =
             journalEntries.values.toList()
 
+        override suspend fun getNutritionProfile(): com.pulsevault.app.data.local.NutritionProfileEntity? =
+            nutritionProfileEntity
+
+        override suspend fun upsertNutritionProfile(entity: com.pulsevault.app.data.local.NutritionProfileEntity) {
+            nutritionProfileEntity = entity
+        }
+
         override suspend fun clearAll() {
             snapshots.clear()
             scores.clear()
             waterEntries.clear()
             foodLogs.clear()
             journalEntries.clear()
+            nutritionProfileEntity = null
         }
     }
 

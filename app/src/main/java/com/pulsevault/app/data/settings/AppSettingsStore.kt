@@ -39,6 +39,7 @@ data class AppSettings(
 interface AppSettingsStore {
     fun load(): AppSettings
     fun save(settings: AppSettings)
+    fun consumeLegacyNutritionProfile(): NutritionProfile? = null
     fun clear()
 }
 
@@ -74,6 +75,29 @@ class SharedPrefsAppSettingsStore(context: Context) : AppSettingsStore {
         val goal = prefs.getInt(KEY_WATER_GOAL_ML, DailyWaterSummary.DEFAULT_GOAL_ML)
             .coerceIn(500, 10_000)
 
+        return AppSettings(
+            themeMode = mode,
+            language = language,
+            unitSystem = unitSystem,
+            blockScreenshots = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false),
+            appLockEnabled = prefs.getBoolean(KEY_APP_LOCK, false),
+            allowWidgetsWhileLocked = prefs.getBoolean(KEY_ALLOW_WIDGETS_LOCKED, false),
+            adultAttestationAccepted = prefs.getBoolean(KEY_ADULT_ATTESTATION, false),
+            hideCalorieAndWeightTargets = prefs.getBoolean(KEY_HIDE_CALORIES, false),
+            dailyWaterGoalMl = goal,
+            nutritionProfile = NutritionProfile()
+        )
+    }
+
+    override fun consumeLegacyNutritionProfile(): NutritionProfile? {
+        val legacyKeys = listOf(
+            KEY_NUT_SEX, KEY_NUT_AGE, KEY_NUT_HEIGHT, KEY_NUT_WEIGHT,
+            KEY_NUT_ACTIVITY, KEY_NUT_GOAL, KEY_NUT_MANUAL,
+            KEY_NUT_MANUAL_CAL, KEY_NUT_MANUAL_P, KEY_NUT_MANUAL_C, KEY_NUT_MANUAL_F,
+            KEY_NUT_PCT_P, KEY_NUT_PCT_C, KEY_NUT_PCT_F
+        )
+        if (legacyKeys.none { prefs.contains(it) }) return null
+
         val sex = BiologicalSex.entries.firstOrNull {
             it.name == prefs.getString(KEY_NUT_SEX, BiologicalSex.UNSPECIFIED.name)
         } ?: BiologicalSex.UNSPECIFIED
@@ -87,7 +111,7 @@ class SharedPrefsAppSettingsStore(context: Context) : AppSettingsStore {
         val height = if (prefs.contains(KEY_NUT_HEIGHT)) prefs.getFloat(KEY_NUT_HEIGHT, 0f).takeIf { it > 0f } else null
         val weight = if (prefs.contains(KEY_NUT_WEIGHT)) prefs.getFloat(KEY_NUT_WEIGHT, 0f).takeIf { it > 0f } else null
 
-        val profile = NutritionProfile(
+        val migrated = NutritionProfile(
             sex = sex,
             ageYears = age,
             heightCm = height,
@@ -104,23 +128,14 @@ class SharedPrefsAppSettingsStore(context: Context) : AppSettingsStore {
             fatPct = prefs.getInt(KEY_NUT_PCT_F, NutritionProfile.DEFAULT_FAT_PCT).coerceIn(0, 100)
         )
 
-        return AppSettings(
-            themeMode = mode,
-            language = language,
-            unitSystem = unitSystem,
-            blockScreenshots = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false),
-            appLockEnabled = prefs.getBoolean(KEY_APP_LOCK, false),
-            allowWidgetsWhileLocked = prefs.getBoolean(KEY_ALLOW_WIDGETS_LOCKED, false),
-            adultAttestationAccepted = prefs.getBoolean(KEY_ADULT_ATTESTATION, false),
-            hideCalorieAndWeightTargets = prefs.getBoolean(KEY_HIDE_CALORIES, false),
-            dailyWaterGoalMl = goal,
-            nutritionProfile = profile
-        )
+        val editor = prefs.edit()
+        legacyKeys.forEach { editor.remove(it) }
+        editor.commit()
+        return migrated
     }
 
     override fun save(settings: AppSettings) {
-        val p = settings.nutritionProfile
-        val editor = prefs.edit()
+        prefs.edit()
             .putString(KEY_THEME_MODE, settings.themeMode.name)
             .putString(KEY_LANGUAGE, settings.language.name)
             .putString(KEY_UNIT_SYSTEM, settings.unitSystem.name)
@@ -130,22 +145,7 @@ class SharedPrefsAppSettingsStore(context: Context) : AppSettingsStore {
             .putBoolean(KEY_ADULT_ATTESTATION, settings.adultAttestationAccepted)
             .putBoolean(KEY_HIDE_CALORIES, settings.hideCalorieAndWeightTargets)
             .putInt(KEY_WATER_GOAL_ML, settings.dailyWaterGoalMl.coerceIn(500, 10_000))
-            .putString(KEY_NUT_SEX, p.sex.name)
-            .putString(KEY_NUT_ACTIVITY, p.activityLevel.name)
-            .putString(KEY_NUT_GOAL, p.goal.name)
-            .putBoolean(KEY_NUT_MANUAL, p.useManualTargets)
-            .putInt(KEY_NUT_MANUAL_CAL, p.manualCaloriesKcal.coerceIn(800, 10_000))
-            .putInt(KEY_NUT_MANUAL_P, p.manualProteinG.coerceIn(0, 600))
-            .putInt(KEY_NUT_MANUAL_C, p.manualCarbsG.coerceIn(0, 1200))
-            .putInt(KEY_NUT_MANUAL_F, p.manualFatG.coerceIn(0, 400))
-            .putInt(KEY_NUT_PCT_P, p.proteinPct.coerceIn(0, 100))
-            .putInt(KEY_NUT_PCT_C, p.carbsPct.coerceIn(0, 100))
-            .putInt(KEY_NUT_PCT_F, p.fatPct.coerceIn(0, 100))
-
-        if (p.ageYears != null) editor.putInt(KEY_NUT_AGE, p.ageYears) else editor.remove(KEY_NUT_AGE)
-        if (p.heightCm != null) editor.putFloat(KEY_NUT_HEIGHT, p.heightCm) else editor.remove(KEY_NUT_HEIGHT)
-        if (p.weightKg != null) editor.putFloat(KEY_NUT_WEIGHT, p.weightKg) else editor.remove(KEY_NUT_WEIGHT)
-        editor.apply()
+            .apply()
     }
 
     override fun clear() {

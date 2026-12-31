@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.0](https://img.shields.io/badge/Version-1.3.0-7F569C)
+![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -14,11 +14,12 @@
 
 ## Transparencia de IA y descargo de responsabilidad
 
-> **No es un dispositivo médico.** Lumen Health está destinada únicamente al bienestar general y a fines informativos personales (MDR de la UE considerando 19 / FDA General Wellness Category 1). No está pensada para diagnosticar, tratar, curar ni prevenir ninguna afección y nunca sustituye el criterio de un profesional sanitario cualificado. Consulta [DISCLAIMER.md](DISCLAIMER.md) para más detalles.
+> **Aplicación de bienestar general — no es un dispositivo médico certificado ni evaluado.** Según nuestra propia evaluación, Lumen Health está destinada únicamente al bienestar general y a fines informativos personales. No es un dispositivo médico certificado, autorizado ni evaluado, no está pensada para diagnosticar, tratar, curar ni prevenir ninguna afección y nunca sustituye el criterio de un profesional sanitario cualificado. Consulta [DISCLAIMER.md](DISCLAIMER.md) para más detalles.
 
 - **Asistente de IA integrado (opcional, desactivado por defecto):**
   - El modo predeterminado es **Sin conexión (reglas locales)** y realiza **cero** solicitudes de red.
-  - Si activas explícitamente **BYOK en la nube** u **Ollama en LAN**, el asistente se identifica claramente como **IA automatizada — no es un humano ni un profesional clínico** (Ley de IA de la UE, Art. 50).
+  - Si activas explícitamente **BYOK en la nube** u **Ollama local (loopback)**, el asistente se identifica claramente como **IA automatizada — no es un humano ni un profesional clínico** (Ley de IA de la UE, Art. 50).
+  - HTTP en claro solo se admite en **loopback** (`localhost` / `127.0.0.1`, p. ej., servidor local o `adb reverse tcp:11434 tcp:11434`) en la variante `github`. Los servidores remotos requieren HTTPS. La variante `play` es estrictamente HTTPS-only sin excepciones en claro.
   - Los resúmenes salientes aplican **eliminación de identificadores directos / minimización de datos** (sin nombres, correos, fechas, marcas de tiempo sin procesar, GPS ni IDs de Health Connect). **No es anonimización legal** cuando usas una clave API personal en la nube, porque tu clave API y tu dirección IP vinculan las solicitudes con tu cuenta del proveedor. Las respuestas de texto libre omiten este filtrado y se envían directamente al punto de conexión configurado.
   - Las respuestas de IA pueden ser inexactas y nunca constituyen asesoramiento médico.
 - **Desarrollo asistido por IA:**
@@ -58,27 +59,27 @@ Las capturas se publicarán en `docs/screenshots/`:
 - JDK 17+ (o el JBR incluido en Android Studio)
 - Android SDK con plataforma API 37 y Build Tools `36.0.0`
 
-### Ejecutar pruebas y compilar APK Debug
+### Ejecutar pruebas y compilar artefactos Release
 
 **macOS / Linux:**
 ```bash
-./gradlew testUniversalDebugUnitTest assembleUniversalDebug
+./gradlew testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 **Windows (PowerShell):**
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-.\gradlew.bat testUniversalDebugUnitTest assembleUniversalDebug
+.\gradlew.bat testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
 ```
 
 ### Instalar en un dispositivo físico
 ```bash
-adb install -r "app/build/outputs/apk/universal/debug/app-universal-debug.apk"
+adb install -r "app/build/outputs/apk/github/release/app-github-release.apk"
 ```
 
 ### Firma de versión Release
-La firma release lee credenciales desde un archivo `keystore.properties` no versionado o variables de entorno (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). Si no están presentes, `assembleUniversalRelease` genera un APK sin firmar reducido con R8.
+La firma release lee credenciales desde un archivo `keystore.properties` no versionado o variables de entorno (`PULSEVAULT_KEYSTORE_PATH`, `PULSEVAULT_KEYSTORE_PASSWORD`, `PULSEVAULT_KEY_ALIAS`, `PULSEVAULT_KEY_PASSWORD`). Si no están presentes, `assembleGithubRelease` / `bundlePlayRelease` generan artefactos sin firmar reducidos con R8.
 
 ---
 

@@ -7,11 +7,11 @@ Thank you for helping improve **Lumen Health**! This guide keeps contributions c
 ## Quick Workflow
 
 1. Fork this repository and create a focused feature or fix branch from `main`.
-2. Run unit tests and build the universal debug APK before opening a pull request:
+2. Run unit tests and build the release artifacts before opening a pull request:
    ```bash
-   ./gradlew testUniversalDebugUnitTest assembleUniversalDebug
+   ./gradlew testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease
    ```
-   (On Windows PowerShell, use `.\gradlew.bat testUniversalDebugUnitTest assembleUniversalDebug`.)
+   (On Windows PowerShell, use `.\gradlew.bat testGithubDebugUnitTest assembleGithubRelease bundlePlayRelease`.)
 3. Open a pull request describing *what* changed, *why*, and how you tested it.
 
 ---

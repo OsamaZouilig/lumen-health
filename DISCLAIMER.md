@@ -1,4 +1,4 @@
-# Disclaimer / Avertissement — Lumen Health (`1.3.0`)
+# Disclaimer / Avertissement — Lumen Health (`1.3.4`)
 
 > **Language Notice / Langue faisant foi:** For users in France, **the French text below prevails** pursuant to the *Loi Toubon* (Loi n° 94-665 du 4 août 1994). / Pour les utilisateurs en France, **la version française ci-dessous fait foi** conformément à la *Loi Toubon* (Loi n° 94-665 du 4 août 1994).
 
@@ -6,8 +6,8 @@
 
 ## English
 
-### Not a Medical Device (18+ Only)
-Lumen Health is a local-first **general wellness** application for personal informational and self-tracking purposes only. It is **not** a medical device under EU MDR (Regulation (EU) 2017/745, Recital 19), FDA General Wellness Category 1 guidance, or any equivalent regulatory regime.
+### General Wellness App — Not a Certified or Evaluated Medical Device (18+ Only)
+In our own assessment, Lumen Health is a local-first **general wellness app — not a certified, cleared, or evaluated medical device** under EU MDR, FDA regulations, or any equivalent regulatory regime. It is intended for personal informational and self-tracking purposes only.
 
 Lumen Health does **not** diagnose, screen for, monitor, treat, cure, or prevent any disease, disorder, or medical condition. The app is intended solely for **adults aged 18 years and older**; no birthdate or identity is collected, and users confirm a local 18+ attestation on first launch.
 
@@ -26,8 +26,8 @@ To the maximum extent permitted by applicable law, the software is provided **"A
 
 ## Français (*Loi Toubon* — Version faisant foi en France)
 
-### Pas un dispositif médical (réservé aux 18 ans et plus)
-**Lumen Health** est une application locale de **bien-être général** destinée exclusivement à l'information personnelle et au suivi quotidien. Elle ne constitue **pas** un dispositif médical au sens du règlement européen relatif aux dispositifs médicaux (UE) 2017/745 (MDR, considérant 19), des lignes directrices FDA *General Wellness Category 1* ni de toute autre réglementation équivalente.
+### Application de bien-être général — ni un dispositif médical certifié ni évalué (réservé aux 18 ans et plus)
+Selon notre propre évaluation, **Lumen Health** est une application locale de **bien-être général — ce n'est pas un dispositif médical certifié, homologué ni évalué** au sens du règlement européen relatif aux dispositifs médicaux (MDR), des règles FDA ou de toute autre réglementation équivalente. Elle est destinée exclusivement à l'information personnelle et au suivi quotidien.
 
 Lumen Health ne diagnostique, ne dépiste, ne surveille, ne traite, ne guérit et ne prévient **aucune** maladie, aucun trouble et aucune affection médicale. L'application est réservée aux **adultes âgés d'au moins 18 ans** ; aucune date de naissance ni identité n'est collectée, et une attestation locale est demandée au premier lancement.
 

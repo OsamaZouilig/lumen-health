@@ -81,7 +81,8 @@ class DashboardViewModel(
     private val httpTransport: HttpTransport = HttpUrlConnectionTransport(),
     private val appSettingsStore: AppSettingsStore = InMemoryAppSettingsStore(),
     private val onWidgetsNeedRefresh: (() -> Unit)? = null,
-    private val onFullLocalWipe: (() -> Unit)? = null
+    private val onFullLocalWipe: (() -> Unit)? = null,
+    private val allowLoopbackCleartext: Boolean = true
 ) : ViewModel() {
 
     val requiredPermissions: Set<String> = repository.requiredPermissions()
@@ -167,6 +168,13 @@ class DashboardViewModel(
      */
     private fun loadInitialState() {
         viewModelScope.launch {
+            val legacyNutrition = appSettingsStore.consumeLegacyNutritionProfile()
+            if (legacyNutrition != null) {
+                repository.saveNutritionProfile(legacyNutrition)
+            }
+            val storedNutrition = repository.loadNutritionProfile()
+            _appSettings.update { it.copy(nutritionProfile = storedNutrition) }
+
             val today = LocalDate.now(clock)
             val cached = repository.loadPersistedDashboard(today)
             refreshHistoryFromStore(today = today, keepSelectedDate = false)
@@ -573,9 +581,11 @@ class DashboardViewModel(
 
     fun updateNutritionProfile(profile: NutritionProfile) {
         val updated = _appSettings.value.copy(nutritionProfile = profile)
-        appSettingsStore.save(updated)
         _appSettings.value = updated
-        onWidgetsNeedRefresh?.invoke()
+        viewModelScope.launch {
+            repository.saveNutritionProfile(profile)
+            onWidgetsNeedRefresh?.invoke()
+        }
     }
 
     fun updateThemeMode(mode: AppThemeMode) {
@@ -664,7 +674,11 @@ class DashboardViewModel(
         val config = _aiUiState.value.config
         val provider: HealthInsightProvider = when (config.backendMode) {
             AiBackendMode.OFFLINE_RULE_BASED -> RuleBasedInsightProvider()
-            AiBackendMode.BYOK_OPENAI -> ByokOpenAiProvider(config, httpTransport)
+            AiBackendMode.BYOK_OPENAI -> ByokOpenAiProvider(
+                config = config,
+                transport = httpTransport,
+                allowLoopbackCleartext = allowLoopbackCleartext
+            )
         }
         val payload = PayloadAnonymizer.fromTelemetry(telemetry)
 
@@ -725,7 +739,11 @@ class DashboardViewModel(
         val config = _aiUiState.value.config
         val provider: HealthInsightProvider = when (config.backendMode) {
             AiBackendMode.OFFLINE_RULE_BASED -> RuleBasedInsightProvider()
-            AiBackendMode.BYOK_OPENAI -> ByokOpenAiProvider(config, httpTransport)
+            AiBackendMode.BYOK_OPENAI -> ByokOpenAiProvider(
+                config = config,
+                transport = httpTransport,
+                allowLoopbackCleartext = allowLoopbackCleartext
+            )
         }
         val payload = PayloadAnonymizer.fromTelemetry(telemetry)
         val priorHistory = _aiUiState.value.chatMessages
@@ -804,7 +822,11 @@ class DashboardViewModel(
         }
 
         viewModelScope.launch {
-            ByokOpenAiProvider(candidateConfig, httpTransport)
+            ByokOpenAiProvider(
+                config = candidateConfig,
+                transport = httpTransport,
+                allowLoopbackCleartext = allowLoopbackCleartext
+            )
                 .testConnection()
                 .onSuccess { reply ->
                     _aiUiState.update {
@@ -888,7 +910,8 @@ class DashboardViewModel(
                         },
                         onFullLocalWipe = {
                             PulseVaultDatabase.resetCorruptedDatabase(appContext)
-                        }
+                        },
+                        allowLoopbackCleartext = com.pulsevault.app.BuildConfig.ALLOW_LOOPBACK_CLEARTEXT
                     ) as T
                 }
             }

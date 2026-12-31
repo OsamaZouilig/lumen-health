@@ -4,7 +4,7 @@
     <!--
         PHASE 3 NETWORK POLICY:
         android.permission.INTERNET is declared solely for explicit opt-in BYOK cloud
-        or LAN Ollama insight requests. Zero telemetry, analytics, ads, or background calls.
+        or loopback-only local Ollama requests. Zero telemetry, analytics, ads, or background calls.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 

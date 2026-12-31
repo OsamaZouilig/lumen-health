@@ -599,10 +599,12 @@ fun PrivacyScreen(
                                 draftBaseUrl = ByokOpenAiProvider.OPENROUTER_BASE_URL
                                 draftModelName = ByokOpenAiProvider.OPENROUTER_DEFAULT_MODEL
                             }
-                            PresetChip("LAN Ollama") {
-                                draftBaseUrl = ByokOpenAiProvider.OLLAMA_LAN_EXAMPLE_URL
-                                draftModelName = ByokOpenAiProvider.OLLAMA_DEFAULT_MODEL
-                                draftApiKey = ""
+                            if (BuildConfig.ALLOW_LOOPBACK_CLEARTEXT) {
+                                PresetChip("Local Ollama") {
+                                    draftBaseUrl = ByokOpenAiProvider.OLLAMA_LOOPBACK_EXAMPLE_URL
+                                    draftModelName = ByokOpenAiProvider.OLLAMA_DEFAULT_MODEL
+                                    draftApiKey = ""
+                                }
                             }
                         }
 

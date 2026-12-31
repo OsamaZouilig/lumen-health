@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">How resting HR is calculated</string>
     <string name="home_hr_off">Off</string>
     <string name="home_hr_no_data">No data</string>
-    <string name="home_hr_healthy">In range</string>
+    <string name="home_hr_healthy">Near baseline</string>
     <string name="home_hr_active">Active</string>
     <string name="home_rhr_label">RHR</string>
     <string name="home_hr_summary">MIN %1$s · AVG %2$s · MAX %3$s</string>
@@ -160,7 +160,7 @@
     <string name="ai_sheet_title">AI Wellness Insights</string>
     <string name="ai_badge_local_rule">LOCAL RULE</string>
     <string name="ai_badge_byok_cloud">BYOK CLOUD</string>
-    <string name="ai_badge_lan_ollama">LAN OLLAMA</string>
+    <string name="ai_badge_lan_ollama">LOCAL OLLAMA</string>
     <string name="ai_badge_local_llm">LOCAL LLM</string>
     <string name="ai_intro_prompt">Tap Generate insight for an on-demand summary using direct-identifier-stripped daily numbers (data minimization). General wellness guidance — never a medical diagnosis.</string>
     <string name="ai_generate_button">Generate insight</string>
@@ -177,7 +177,7 @@
     <string name="ai_followup_placeholder">Ask a follow-up question…</string>
     <string name="ai_followup_send">Send</string>
     <string name="ai_followup_sending">Sending…</string>
-    <string name="ai_followup_offline_notice">Offline Rule-Based mode makes zero network calls. Switch to BYOK / LAN Ollama in Privacy settings to send follow-up replies.</string>
+    <string name="ai_followup_offline_notice">Offline Rule-Based mode makes zero network calls. Switch to BYOK / Local Ollama in Privacy settings to send follow-up replies.</string>
     <string name="ai_followup_optin_notice">Enable the opt-in AI requests toggle in Privacy settings before sending follow-up replies.</string>
     <string name="ai_role_you">You</string>
     <string name="ai_role_assistant">Insight</string>
@@ -209,14 +209,14 @@
 
     <string name="privacy_ai_settings">AI Insights Settings</string>
     <string name="privacy_ai_offline">Offline Rule-Based</string>
-    <string name="privacy_ai_byok">BYOK / LAN Ollama</string>
-    <string name="privacy_ai_http_warning">Warning: This http:// endpoint is NOT TLS-encrypted. Use only on a trusted local LAN (e.g., home Ollama).</string>
+    <string name="privacy_ai_byok">BYOK / Local Ollama</string>
+    <string name="privacy_ai_http_warning">Plain http:// is supported strictly on loopback (127.0.0.1 / localhost, e.g. on-device server or adb reverse tcp:11434 tcp:11434). Remote servers require HTTPS.</string>
     <string name="privacy_ai_optin_title">Enable opt-in AI requests</string>
     <string name="privacy_ai_optin_sub_fmt">Direct-identifier-stripped metrics are sent to %1$s only when you tap Generate insight.</string>
     <string name="privacy_ai_endpoint_placeholder">your configured endpoint</string>
     <string name="privacy_ai_base_url">Base URL</string>
     <string name="privacy_ai_model_name">Model Name</string>
-    <string name="privacy_ai_api_key">API Key (optional for LAN Ollama)</string>
+    <string name="privacy_ai_api_key">API Key (optional for loopback Ollama)</string>
     <string name="privacy_ai_save">Save settings</string>
     <string name="privacy_ai_test">Test connection</string>
     <string name="privacy_ai_testing">Testing…</string>
@@ -260,10 +260,10 @@
     <string name="crash_no_share_handler">No share handler available; log copied instead.</string>
 
     <!-- Permissions Rationale Activity -->
-    <string name="rationale_body">Lumen Health requests read-only access to Health Connect solely to compute wellness scores and display trends on this device. Daily summaries stay in an encrypted Room + SQLCipher (AES-256) database protected by Android Keystore and excluded from cloud backup. Network access is strictly disabled unless you explicitly enable opt-in BYOK / LAN Ollama insights using direct-identifier-stripped numeric summaries.</string>
+    <string name="rationale_body">Lumen Health requests read-only access to Health Connect solely to compute wellness scores and display trends on this device. Daily summaries stay in an encrypted Room + SQLCipher (AES-256) database protected by Android Keystore and excluded from cloud backup. Network access is strictly disabled unless you explicitly enable opt-in BYOK / Local Ollama insights using direct-identifier-stripped numeric summaries.</string>
     <string name="rationale_guarantees_title">Privacy Guarantees</string>
     <string name="rationale_guarantee_1">• Read-only access (never writes or deletes records)</string>
-    <string name="rationale_guarantee_2">• Network access: opt-in BYOK / LAN Ollama only</string>
+    <string name="rationale_guarantee_2">• Network access: opt-in BYOK / Local Ollama only</string>
     <string name="rationale_guarantee_3">• Zero analytics, crash reporting, or ads</string>
     <string name="rationale_guarantee_4">• Excluded from cloud backup &amp; device transfer</string>
     <string name="rationale_guarantee_5">• Partial permissions supported safely</string>
@@ -393,7 +393,7 @@
     <!-- Compliance, EU AI Act Art. 50, 18+ Attestation & Licenses -->
     <string name="ai_act_banner">AI Assistant (Automated — Not a Human or Clinician)</string>
     <string name="byok_optin_dialog_title">External AI privacy disclosure</string>
-    <string name="byok_optin_dialog_body">External cloud BYOK requests are NOT anonymous to your provider: your API key and IP address link each request to your provider account. Payload fields undergo direct-identifier stripping (data minimization) only. For full privacy with zero external transmission, use LAN Ollama or Offline mode.</string>
+    <string name="byok_optin_dialog_body">External cloud BYOK requests are NOT anonymous to your provider: your API key and IP address link each request to your provider account. Payload fields undergo direct-identifier stripping (data minimization) only. For full privacy with zero external transmission, use loopback Ollama or Offline mode.</string>
     <string name="byok_optin_dialog_confirm">I understand, enable</string>
     <string name="attestation_title">Before you begin</string>
     <string name="attestation_body">Lumen Health is a local-first general wellness tool — not a medical device. All health summaries stay encrypted on your device. No birthdate or personal identity is collected.</string>

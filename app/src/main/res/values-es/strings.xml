@@ -67,7 +67,7 @@
     <string name="cd_explain_rhr">Cómo se calcula la FC en reposo</string>
     <string name="home_hr_off">Desactivado</string>
     <string name="home_hr_no_data">Sin datos</string>
-    <string name="home_hr_healthy">En rango</string>
+    <string name="home_hr_healthy">Cerca de tu base</string>
     <string name="home_hr_active">Activa</string>
     <string name="home_rhr_label">FCR</string>
     <string name="home_hr_summary">MÍN %1$s · PROM %2$s · MÁX %3$s</string>
@@ -160,7 +160,7 @@
     <string name="ai_sheet_title">Análisis de bienestar IA</string>
     <string name="ai_badge_local_rule">REGLAS LOCALES</string>
     <string name="ai_badge_byok_cloud">CLOUD BYOK</string>
-    <string name="ai_badge_lan_ollama">OLLAMA LAN</string>
+    <string name="ai_badge_lan_ollama">OLLAMA LOCAL</string>
     <string name="ai_badge_local_llm">LLM LOCAL</string>
     <string name="ai_intro_prompt">Pulsa Generar análisis para obtener un resumen con cifras diarias minimizadas (sin identificadores directos). Guía general de bienestar — nunca diagnóstico médico.</string>
     <string name="ai_generate_button">Generar análisis</string>
@@ -177,7 +177,7 @@
     <string name="ai_followup_placeholder">Haz una pregunta de seguimiento…</string>
     <string name="ai_followup_send">Enviar</string>
     <string name="ai_followup_sending">Enviando…</string>
-    <string name="ai_followup_offline_notice">El modo de reglas locales no realiza llamadas de red. Cambia a BYOK / Ollama LAN en Privacidad para enviar preguntas.</string>
+    <string name="ai_followup_offline_notice">El modo de reglas locales no realiza llamadas de red. Cambia a BYOK / Ollama local en Privacidad para enviar preguntas.</string>
     <string name="ai_followup_optin_notice">Activa las solicitudes IA opcionales en Privacidad antes de enviar preguntas.</string>
     <string name="ai_role_you">Tú</string>
     <string name="ai_role_assistant">Análisis</string>
@@ -216,14 +216,14 @@
 
     <string name="privacy_ai_settings">Ajustes de IA</string>
     <string name="privacy_ai_offline">Reglas locales</string>
-    <string name="privacy_ai_byok">BYOK / Ollama LAN</string>
-    <string name="privacy_ai_http_warning">Aviso: esta URL http:// NO está cifrada con TLS. Úsala solo en una red local de confianza (ej. Ollama en casa).</string>
+    <string name="privacy_ai_byok">BYOK / Ollama local</string>
+    <string name="privacy_ai_http_warning">HTTP en claro solo se admite en loopback (127.0.0.1 / localhost, p. ej. servidor local o adb reverse tcp:11434 tcp:11434). Los servidores remotos requieren HTTPS.</string>
     <string name="privacy_ai_optin_title">Activar solicitudes IA opcionales</string>
     <string name="privacy_ai_optin_sub_fmt">Se envían cifras sin identificadores directos (minimización) a %1$s solo cuando pulsas Generar análisis.</string>
     <string name="privacy_ai_endpoint_placeholder">tu servidor configurado</string>
     <string name="privacy_ai_base_url">URL base</string>
     <string name="privacy_ai_model_name">Nombre del modelo</string>
-    <string name="privacy_ai_api_key">Clave API (opcional para Ollama LAN)</string>
+    <string name="privacy_ai_api_key">Clave API (opcional para Ollama loopback)</string>
     <string name="privacy_ai_save">Guardar ajustes</string>
     <string name="privacy_ai_test">Probar conexión</string>
     <string name="privacy_ai_testing">Probando…</string>
@@ -267,10 +267,10 @@
     <string name="crash_no_share_handler">No hay app para compartir; registro copiado.</string>
 
     <!-- Permissions Rationale Activity -->
-    <string name="rationale_body">Lumen Health solicita acceso de solo lectura a Health Connect únicamente para calcular puntuaciones de bienestar y tendencias en este dispositivo. Los resúmenes diarios se guardan en Room + SQLCipher (AES-256) protegido por Android Keystore y excluido de copias en la nube. La red está desactivada salvo que actives BYOK / Ollama LAN con resúmenes numéricos sin identificadores directos.</string>
+    <string name="rationale_body">Lumen Health solicita acceso de solo lectura a Health Connect únicamente para calcular puntuaciones de bienestar y tendencias en este dispositivo. Los resúmenes diarios se guardan en Room + SQLCipher (AES-256) protegido por Android Keystore y excluido de copias en la nube. La red está desactivada salvo que actives BYOK / Ollama local con resúmenes numéricos sin identificadores directos.</string>
     <string name="rationale_guarantees_title">Garantías de privacidad</string>
     <string name="rationale_guarantee_1">• Solo lectura (nunca escribe ni borra registros)</string>
-    <string name="rationale_guarantee_2">• Red: solo BYOK / Ollama LAN opcional</string>
+    <string name="rationale_guarantee_2">• Red: solo BYOK / Ollama local opcional</string>
     <string name="rationale_guarantee_3">• Cero analítica, reportes automáticos o anuncios</string>
     <string name="rationale_guarantee_4">• Excluido de copias en la nube y transferencias</string>
     <string name="rationale_guarantee_5">• Permisos parciales soportados de forma segura</string>
@@ -392,7 +392,7 @@
     <!-- Compliance, EU AI Act Art. 50, 18+ Attestation & Licenses -->
     <string name="ai_act_banner">Asistente IA (Automatizado — No es un humano ni un médico)</string>
     <string name="byok_optin_dialog_title">Aviso de privacidad de IA externa</string>
-    <string name="byok_optin_dialog_body">Las solicitudes BYOK en la nube NO son anónimas para tu proveedor: tu clave API y dirección IP vinculan cada solicitud a tu cuenta. Solo se eliminan identificadores directos (minimización). Para privacidad total, usa Ollama LAN o el modo sin conexión.</string>
+    <string name="byok_optin_dialog_body">Las solicitudes BYOK en la nube NO son anónimas para tu proveedor: tu clave API y dirección IP vinculan cada solicitud a tu cuenta. Solo se eliminan identificadores directos (minimización). Para privacidad total, usa Ollama loopback o el modo sin conexión.</string>
     <string name="byok_optin_dialog_confirm">Entiendo, activar</string>
     <string name="attestation_title">Antes de empezar</string>
     <string name="attestation_body">Lumen Health es una herramienta local de bienestar general — no es un dispositivo médico. Todos los datos quedan cifrados en tu dispositivo. No se recopila fecha de nacimiento ni identidad.</string>

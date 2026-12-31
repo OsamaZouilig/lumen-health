@@ -8,6 +8,7 @@ import com.pulsevault.app.core.units.UnitSystem
 import com.pulsevault.app.data.local.PulseVaultDatabase
 import com.pulsevault.app.data.settings.SharedPrefsAppSettingsStore
 import com.pulsevault.app.domain.nutrition.NutritionCalculator
+import com.pulsevault.app.domain.nutrition.NutritionProfile
 import com.pulsevault.app.domain.wellness.WellnessIntelligence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -89,7 +90,8 @@ object WidgetDataLoader {
         val localWater = dao.getWaterEntriesForDate(todayIso).sumOf { it.amountMl.coerceAtLeast(0) }
         val hcWater = dao.getSnapshot(todayIso)?.healthConnectWaterMl ?: 0
         val caloriesConsumed = dao.getFoodLogsForDate(todayIso).sumOf { it.calories.coerceAtLeast(0) }
-        val targets = NutritionCalculator.calculateTargets(settings.nutritionProfile)
+        val nutritionProfile = dao.getNutritionProfile()?.toDomain() ?: NutritionProfile()
+        val targets = NutritionCalculator.calculateTargets(nutritionProfile)
 
         val daysAvailable = score?.baselineDaysAvailable ?: 0
         val isCalibrating = score?.baselineStatus != "READY"

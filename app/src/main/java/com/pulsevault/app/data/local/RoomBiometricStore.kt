@@ -78,6 +78,13 @@ class RoomBiometricStore(
     override suspend fun getAllJournalEntries(): List<JournalEntryEntity> =
         dao.getAllJournalEntries()
 
+    override suspend fun getNutritionProfile(): NutritionProfileEntity? =
+        dao.getNutritionProfile()
+
+    override suspend fun upsertNutritionProfile(entity: NutritionProfileEntity) {
+        dao.upsertNutritionProfile(entity)
+    }
+
     override suspend fun clearAll() {
         dao.clearAll()
     }

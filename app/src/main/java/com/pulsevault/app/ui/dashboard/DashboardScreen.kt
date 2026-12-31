@@ -334,7 +334,7 @@ private fun InsightsCard(
 ) {
     val badgeColor = when (aiUiState.activeBadge.label) {
         "LOCAL RULE" -> StatusGreen
-        "LAN OLLAMA" -> TealAccent
+        "LOCAL OLLAMA" -> TealAccent
         else -> StatusAmber
     }
     Surface(

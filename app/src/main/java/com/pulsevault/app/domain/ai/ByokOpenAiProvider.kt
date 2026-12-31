@@ -58,23 +58,25 @@ class HttpUrlConnectionTransport(
 
 /**
  * Bring-Your-Own-Key OpenAI-compatible Chat Completions provider.
- * Supports Gemini OpenAI endpoint, OpenRouter, or self-hosted Ollama / LM Studio over LAN.
+ * Supports Gemini OpenAI endpoint, OpenRouter, or a loopback-only local Ollama / LM Studio server.
  *
  * Security invariants:
  * - Enforces explicit `config.byokOptInEnabled == true` before any network call.
- * - Enforces HTTPS for all public hosts; permits HTTP only for RFC1918 / loopback LAN hosts.
+ * - Enforces HTTPS for all remote hosts; permits HTTP strictly on loopback (`localhost`, `127.0.0.1`, `::1`)
+ *   when [allowLoopbackCleartext] is enabled (disabled in the `play` flavor).
  * - Applies direct-identifier stripping / data minimization via [PayloadAnonymizer.toCanonicalJson].
  *   Note: external cloud providers still receive the user's API key and IP address.
  * - Never includes API key values in error messages.
  */
 class ByokOpenAiProvider(
     private val config: AiConfig,
-    private val transport: HttpTransport = HttpUrlConnectionTransport()
+    private val transport: HttpTransport = HttpUrlConnectionTransport(),
+    private val allowLoopbackCleartext: Boolean = true
 ) : HealthInsightProvider {
 
     override val id: String = "byok_openai"
-    override val displayName: String = "BYOK / LAN Ollama"
-    override val isLocal: Boolean = isLanEndpoint(config.baseUrl)
+    override val displayName: String = "BYOK / Local Ollama"
+    override val isLocal: Boolean = isLoopbackEndpoint(config.baseUrl)
 
     override suspend fun generateInsight(
         context: AnonymizedBiometricPayload,
@@ -209,10 +211,16 @@ class ByokOpenAiProvider(
             return Result.failure(IllegalArgumentException("Base URL must include a valid host."))
         }
 
-        val isLan = isLanHost(host)
-        if (scheme == "http" && !isLan) {
+        val isLoopback = isLoopbackHost(host)
+        if (scheme == "http" && (!allowLoopbackCleartext || !isLoopback)) {
             return Result.failure(
-                SecurityException("Cleartext http:// is restricted to local LAN hosts. Use https:// for cloud endpoints.")
+                SecurityException(
+                    if (!allowLoopbackCleartext) {
+                        "Cleartext http:// is disabled in this build. Use https://."
+                    } else {
+                        "Cleartext http:// is restricted to loopback hosts (localhost / 127.0.0.1). Use https:// for remote endpoints."
+                    }
+                )
             )
         }
         if (scheme != "https" && scheme != "http") {
@@ -220,7 +228,7 @@ class ByokOpenAiProvider(
         }
 
         val apiKey = config.apiKey.trim()
-        if (!isLan && apiKey.isEmpty()) {
+        if (!isLoopback && apiKey.isEmpty()) {
             return Result.failure(IllegalArgumentException("API key is required for cloud HTTPS endpoints."))
         }
 
@@ -295,7 +303,7 @@ class ByokOpenAiProvider(
         const val GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
         const val OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
         const val OPENROUTER_DEFAULT_MODEL = "google/gemini-2.5-flash"
-        const val OLLAMA_LAN_EXAMPLE_URL = "http://192.168.1.100:11434/v1"
+        const val OLLAMA_LOOPBACK_EXAMPLE_URL = "http://127.0.0.1:11434/v1"
         const val OLLAMA_DEFAULT_MODEL = "llama3.2:3b"
 
         fun resolveCompletionsUrl(rawUrl: String): String {
@@ -308,32 +316,18 @@ class ByokOpenAiProvider(
             }
         }
 
-        fun isLanEndpoint(rawUrl: String): Boolean {
+        fun isLoopbackEndpoint(rawUrl: String): Boolean {
             return try {
                 val host = URI(rawUrl.trim()).host?.lowercase().orEmpty()
-                host.isNotEmpty() && isLanHost(host)
+                host.isNotEmpty() && isLoopbackHost(host)
             } catch (_: Exception) {
                 false
             }
         }
 
-        fun isLanHost(rawHost: String): Boolean {
+        fun isLoopbackHost(rawHost: String): Boolean {
             val host = rawHost.lowercase().trim('[', ']')
-            if (host == "localhost" || host == "127.0.0.1" || host == "::1" || host.endsWith(".local")) {
-                return true
-            }
-            val octets = host.split('.')
-            if (octets.size == 4) {
-                val nums = octets.mapNotNull { it.toIntOrNull() }
-                if (nums.size == 4 && nums.all { it in 0..255 }) {
-                    val (a, b) = nums[0] to nums[1]
-                    return a == 10 ||
-                        (a == 192 && b == 168) ||
-                        (a == 172 && b in 16..31) ||
-                        a == 127
-                }
-            }
-            return false
+            return host == "localhost" || host == "127.0.0.1" || host == "::1"
         }
 
         private fun jsonQuote(value: String): String = buildString {

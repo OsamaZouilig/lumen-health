@@ -7,8 +7,10 @@ import com.pulsevault.app.data.local.JournalEntryEntity
 import com.pulsevault.app.data.local.LocalBiometricStore
 import com.pulsevault.app.data.local.LocalDataExporter
 import com.pulsevault.app.data.local.LocalJsonCodec
+import com.pulsevault.app.data.local.NutritionProfileEntity
 import com.pulsevault.app.data.local.WaterIntakeEntity
 import com.pulsevault.app.domain.nutrition.MealType
+import com.pulsevault.app.domain.nutrition.NutritionProfile
 import com.pulsevault.app.domain.wellness.DailyJournal
 import com.pulsevault.app.domain.wellness.JournalHabit
 import com.pulsevault.app.domain.scoring.BaselineCalculator
@@ -181,6 +183,13 @@ class HealthRepository(
 
     suspend fun deleteAllLocalData() {
         localStore.clearAll()
+    }
+
+    suspend fun loadNutritionProfile(): NutritionProfile =
+        localStore.getNutritionProfile()?.toDomain() ?: NutritionProfile()
+
+    suspend fun saveNutritionProfile(profile: NutritionProfile) {
+        localStore.upsertNutritionProfile(NutritionProfileEntity.fromDomain(profile))
     }
 
     suspend fun loadWaterSummary(date: LocalDate, goalMl: Int): DailyWaterSummary {

@@ -25,5 +25,7 @@ interface LocalBiometricStore {
     suspend fun upsertJournalEntry(entry: JournalEntryEntity)
     suspend fun getJournalEntry(dateIso: String): JournalEntryEntity?
     suspend fun getAllJournalEntries(): List<JournalEntryEntity>
+    suspend fun getNutritionProfile(): NutritionProfileEntity? = null
+    suspend fun upsertNutritionProfile(entity: NutritionProfileEntity) {}
     suspend fun clearAll()
 }

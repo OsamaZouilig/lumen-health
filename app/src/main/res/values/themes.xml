@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.PulseVault" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#7F569C</item>
+        <item name="android:statusBarColor">#7F569C</item>
+        <item name="android:navigationBarColor">#FAF7FC</item>
+    </style>
+</resources>

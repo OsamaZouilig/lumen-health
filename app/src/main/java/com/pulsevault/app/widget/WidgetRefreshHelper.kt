@@ -1,0 +1,26 @@
+package com.pulsevault.app.widget
+
+import android.content.Context
+import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+object WidgetRefreshHelper {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun refreshAllAsync(context: Context) {
+        val appContext = context.applicationContext
+        scope.launch {
+            refreshAll(appContext)
+        }
+    }
+
+    suspend fun refreshAll(context: Context) {
+        val appContext = context.applicationContext
+        runCatching { RecoverySnapshotWidget().updateAll(appContext) }
+        runCatching { WaterQuickAddWidget().updateAll(appContext) }
+        runCatching { DailySummaryWidget().updateAll(appContext) }
+    }
+}

@@ -1,0 +1,401 @@
+<resources>
+    <string name="app_name">Lumen Health</string>
+    <string name="rationale_title">Privacidad y uso de datos — Lumen Health</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_health">Salud</string>
+    <string name="nav_privacy">Privacidad</string>
+
+    <!-- Lock Screen & Biometrics -->
+    <string name="lock_subtitle_default">Bloqueado por tu privacidad</string>
+    <string name="lock_unlock_button">Desbloquear</string>
+    <string name="biometric_prompt_title">Desbloquear Lumen Health</string>
+    <string name="biometric_prompt_subtitle">Verifica tu identidad para ver tus datos locales</string>
+
+    <!-- Common -->
+    <string name="common_close">CERRAR</string>
+    <string name="common_cancel">CANCELAR</string>
+    <string name="common_hide">OCULTAR</string>
+    <string name="common_show">MOSTRAR</string>
+    <string name="common_copy">COPIAR</string>
+    <string name="common_share">COMPARTIR</string>
+    <string name="common_discard">DESCARTAR</string>
+    <string name="common_clear">Limpiar</string>
+    <string name="common_close_button">Cerrar</string>
+    <string name="wellness_disclaimer_short">Solo estimación de bienestar general — no es un dispositivo médico.</string>
+    <string name="not_medical_device_short">No es un dispositivo médico — solo bienestar general.</string>
+    <string name="not_medical_device_full">No es un dispositivo médico — solo bienestar general. No uses Lumen Health para diagnosticar, tratar, curar o prevenir ninguna enfermedad.</string>
+
+    <!-- Biometric Metric Names -->
+    <string name="metric_heart_rate">Frecuencia cardíaca</string>
+    <string name="metric_resting_hr">FC en reposo</string>
+    <string name="metric_sleep">Sueño</string>
+    <string name="metric_steps">Pasos</string>
+    <string name="metric_exercise">Ejercicio</string>
+    <string name="metric_spo2">Oxígeno en sangre (SpO₂)</string>
+    <string name="metric_blood_pressure">Presión arterial</string>
+
+    <!-- Home Screen -->
+    <string name="home_title">Inicio</string>
+    <string name="home_sync">Sincronizar</string>
+    <string name="home_sync_streak">%1$dd · Sync</string>
+    <string name="cd_sync_now">Sincronizar ahora</string>
+    <string name="home_steps_unit">pasos</string>
+    <string name="home_status_waiting">Esperando</string>
+    <string name="home_status_on_track">Buen ritmo</string>
+    <string name="home_status_building">En progreso</string>
+    <string name="home_status_low_activity">Actividad baja</string>
+    <string name="home_time_12am">0:00</string>
+    <string name="home_time_3pm">15:00</string>
+
+    <string name="notice_hc_unavailable_title">Health Connect no disponible</string>
+    <string name="notice_hc_unavailable_body">Android 14+ incluye Health Connect de forma nativa; versiones anteriores requieren la app.</string>
+    <string name="notice_update_title">Actualización requerida</string>
+    <string name="notice_update_body">Actualiza Health Connect para leer tus registros diarios.</string>
+    <string name="notice_update_action">Actualizar</string>
+    <string name="notice_sync_error_title">Error de sincronización</string>
+    <string name="notice_retry_sync">Reintentar</string>
+    <string name="notice_grant_settings_title">Concede acceso en Ajustes</string>
+    <string name="notice_connect_title">Conectar datos de salud</string>
+    <string name="notice_grant_settings_body">El aviso del sistema se cerró dos veces. Abre los ajustes de Health Connect para activar el acceso de lectura.</string>
+    <string name="notice_connect_body">Concede acceso de solo lectura a las métricas de Health Connect que quieras mostrar.</string>
+    <string name="notice_open_settings">Abrir ajustes</string>
+    <string name="notice_grant_manage">Permitir / Gestionar</string>
+
+    <string name="home_heart_rate">Frec. cardíaca</string>
+    <string name="cd_explain_rhr">Cómo se calcula la FC en reposo</string>
+    <string name="home_hr_off">Desactivado</string>
+    <string name="home_hr_no_data">Sin datos</string>
+    <string name="home_hr_healthy">Normal</string>
+    <string name="home_hr_active">Activa</string>
+    <string name="home_rhr_label">FCR</string>
+    <string name="home_hr_summary">MÍN %1$s · PROM %2$s · MÁX %3$s</string>
+    <string name="explain_rhr_title">Frecuencia cardíaca en reposo</string>
+    <string name="explain_rhr_formula">Usa la FCR informada por Health Connect si existe. De lo contrario, promedia el percentil 10 más bajo (P10) de muestras válidas (30–220 bpm) durante el sueño principal (≥20 muestras).</string>
+    <string name="explain_rhr_source">Origen</string>
+    <string name="explain_rhr_preferred">Preferida informada</string>
+    <string name="explain_rhr_samples">Muestras FC</string>
+    <string name="explain_rhr_min_samples">≥20 válidas</string>
+
+    <string name="home_blood_oxygen">Oxígeno (SpO₂)</string>
+    <string name="home_permission_off">Permiso desactivado</string>
+    <string name="home_wellness_spo2">SpO₂ bienestar</string>
+
+    <string name="home_sleep_score">Sueño</string>
+    <string name="home_daily_score">Puntuación</string>
+    <string name="home_sync_to_score">Sincroniza</string>
+    <string name="home_calibrating_fmt">Calibrando (%1$d/3)</string>
+    <string name="home_needs_data">Faltan datos</string>
+    <string name="home_baseline_days_fmt">Base %1$dd</string>
+    <string name="cd_explain_daily_score">Cómo se calcula la puntuación diaria</string>
+    <string name="explain_recovery_title">Puntuación de recuperación</string>
+    <string name="explain_sleep_formula" formatted="false">Sueño = 70% duración vs objetivo (8h o base 14d) + 30% equilibrio Profundo + REM (40%). Solo duración si faltan fases.</string>
+    <string name="explain_recovery_formula" formatted="false">Recuperación = 50% delta FCR vs base 14d + 35% Sueño + 15% delta SpO₂ vs 97,5%. Los pesos se renormalizan si faltan datos.</string>
+
+    <!-- Water Tracker -->
+    <string name="water_title">Agua</string>
+    <string name="water_goal_fmt">Meta %1$s ml</string>
+    <string name="water_goal_dialog_title">Meta diaria de agua</string>
+    <string name="water_hc_included_fmt">Incluye %1$s ml de Health Connect</string>
+    <string name="water_undo">Deshacer</string>
+
+    <!-- Health Screen -->
+    <string name="health_title">Salud</string>
+    <string name="cd_ai_insights">Análisis IA</string>
+    <string name="cd_sync_wearable">Sincronizar datos</string>
+    <string name="health_heart_activity">Actividad cardíaca</string>
+    <string name="cd_explain_heart_activity">Cómo se calcula la actividad cardíaca</string>
+    <string name="explain_strain_title">Actividad cardíaca (Carga)</string>
+    <string name="explain_strain_formula">Combina minutos en reserva cardíaca elevada, duración de ejercicio y pasos diarios en una escala logarítmica de 0 a 21.</string>
+    <string name="health_strain_scale_fmt">Carga 0–21 · %1$s</string>
+    <string name="health_strain_awaiting">Esperando datos</string>
+    <string name="health_strain_light">Ligera</string>
+    <string name="health_strain_moderate">Moderada</string>
+    <string name="health_strain_high">Alta</string>
+    <string name="health_track_resting">Reposo</string>
+    <string name="health_track_average">Media</string>
+    <string name="health_track_workout">Esfuerzo</string>
+
+    <string name="health_body_activity">Actividad corporal</string>
+    <string name="cd_explain_body_activity">Cómo se calculan los anillos</string>
+    <string name="explain_rings_title">Anillos de actividad</string>
+    <string name="explain_rings_formula">Cardio sigue Carga / 21. Fuerza sigue minutos de ejercicio hacia 60m/día. Flexibilidad sigue la puntuación de sueño (0–100%).</string>
+    <string name="health_ring_cardio">Cardio</string>
+    <string name="health_ring_strength">Fuerza</string>
+    <string name="health_ring_flexibility">Flexibilidad</string>
+    <string name="health_ring_flex_short">Flex.</string>
+    <string name="health_ring_target_strength">Meta 60m</string>
+    <string name="health_ring_target_flex">Sueño 100%</string>
+
+    <string name="health_sleep_row">Sueño</string>
+    <string name="health_sleep_stages_fmt">Prof. %1$dm · REM %2$dm</string>
+    <string name="health_no_stages">Sin desglose de fases</string>
+    <string name="health_rhr_row">FC reposo</string>
+    <string name="health_awaiting_samples">Esperando muestras</string>
+    <string name="health_bp_row">Presión arterial</string>
+    <string name="health_bp_latest_fmt">Última %1$s</string>
+    <string name="health_no_readings">Sin lecturas</string>
+
+    <!-- Trends -->
+    <string name="trend_title_fmt">Tendencias (%1$d/%2$dd)</string>
+    <string name="trend_metric_rhr">FCR</string>
+    <string name="trend_metric_sleep">Sueño</string>
+    <string name="trend_metric_steps">Pasos</string>
+    <string name="trend_metric_strain">Carga</string>
+    <string name="trend_empty_fmt">Sin datos de %1$s — sincroniza a diario.</string>
+    <string name="trend_max_fmt">Máx %1$s</string>
+    <string name="trend_min_fmt">Mín %1$s</string>
+    <string name="trend_base_fmt">Base %.1f bpm</string>
+    <string name="trend_sync_daily">Sincroniza cada día para ver tendencias</string>
+
+    <!-- Score Calculation Sheet -->
+    <string name="sheet_how_calculated">¿Cómo se calcula?</string>
+    <string name="sheet_ready_fmt">Listo (base %1$dd)</string>
+    <string name="sheet_not_synced">Aún sin sincronizar</string>
+    <string name="sheet_synced_fmt">Sync %1$s</string>
+    <string name="sheet_ref_fmt">%1$s · ref. %2$s</string>
+
+    <!-- AI Insights Sheet -->
+    <string name="ai_sheet_title">Análisis de bienestar IA</string>
+    <string name="ai_badge_local_rule">REGLAS LOCALES</string>
+    <string name="ai_badge_byok_cloud">CLOUD BYOK</string>
+    <string name="ai_badge_lan_ollama">OLLAMA LAN</string>
+    <string name="ai_badge_local_llm">LLM LOCAL</string>
+    <string name="ai_intro_prompt">Pulsa Generar análisis para obtener un resumen con cifras diarias minimizadas (sin identificadores directos). Guía general de bienestar — nunca diagnóstico médico.</string>
+    <string name="ai_generate_button">Generar análisis</string>
+    <string name="ai_regenerate_button">Regenerar análisis</string>
+    <string name="ai_generating">Generando…</string>
+    <string name="ai_followup_privacy_disclosure">Las respuestas de texto libre omiten la minimización de datos y se envían con tu clave API y tu IP a tu endpoint IA configurado. Eres responsable de la información que compartas. No es consejo médico.</string>
+    <string name="ai_followup_placeholder">Haz una pregunta de seguimiento…</string>
+    <string name="ai_followup_send">Enviar</string>
+    <string name="ai_followup_sending">Enviando…</string>
+    <string name="ai_followup_offline_notice">El modo de reglas locales no realiza llamadas de red. Cambia a BYOK / Ollama LAN en Privacidad para enviar preguntas.</string>
+    <string name="ai_followup_optin_notice">Activa las solicitudes IA opcionales en Privacidad antes de enviar preguntas.</string>
+    <string name="ai_role_you">Tú</string>
+    <string name="ai_role_assistant">Análisis</string>
+    <string name="ai_session_ephemeral_note">Las respuestas se mantienen solo en memoria temporal y se borran al salir o pulsar Limpiar.</string>
+
+    <!-- Privacy Screen -->
+    <string name="privacy_title">Privacidad</string>
+    <string name="privacy_badge_network">Red</string>
+    <string name="privacy_badge_network_val">Solo BYOK opcional (Sin telemetría)</string>
+    <string name="privacy_badge_telemetry">Telemetría / Analítica</string>
+    <string name="privacy_badge_telemetry_val">Ninguna</string>
+    <string name="privacy_badge_storage">Almacenamiento local</string>
+    <string name="privacy_badge_storage_val">Room + SQLCipher (AES-256)</string>
+    <string name="privacy_badge_backup">Copias en la nube</string>
+    <string name="privacy_badge_backup_val">Excluidas (BD y claves)</string>
+
+    <string name="privacy_appearance_security">Apariencia y seguridad</string>
+    <string name="privacy_language">Idioma</string>
+    <string name="lang_system">Sistema</string>
+    <string name="lang_english">English</string>
+    <string name="lang_french">Français</string>
+    <string name="lang_spanish">Español</string>
+    <string name="lang_german">Deutsch</string>
+    <string name="privacy_theme">Tema</string>
+    <string name="theme_lavender">Lavanda</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="privacy_flag_secure_title">Bloquear capturas (FLAG_SECURE)</string>
+    <string name="privacy_flag_secure_sub">Oculta el contenido en capturas y recientes</string>
+    <string name="privacy_app_lock_title">Bloqueo (Biometría / PIN)</string>
+    <string name="privacy_app_lock_sub">Exigir autenticación al abrir</string>
+    <string name="privacy_units">Unidades</string>
+    <string name="unit_metric">Métrico (SI)</string>
+    <string name="unit_imperial">Imperial (US)</string>
+    <string name="privacy_widgets_locked_title">Widgets con bloqueo activo</string>
+    <string name="privacy_widgets_locked_sub">Mostrar cifras en los widgets incluso con el bloqueo activado</string>
+
+    <string name="privacy_ai_settings">Ajustes de IA</string>
+    <string name="privacy_ai_offline">Reglas locales</string>
+    <string name="privacy_ai_byok">BYOK / Ollama LAN</string>
+    <string name="privacy_ai_http_warning">Aviso: esta URL http:// NO está cifrada con TLS. Úsala solo en una red local de confianza (ej. Ollama en casa).</string>
+    <string name="privacy_ai_optin_title">Activar solicitudes IA opcionales</string>
+    <string name="privacy_ai_optin_sub_fmt">Se envían cifras sin identificadores directos (minimización) a %1$s solo cuando pulsas Generar análisis.</string>
+    <string name="privacy_ai_endpoint_placeholder">tu servidor configurado</string>
+    <string name="privacy_ai_base_url">URL base</string>
+    <string name="privacy_ai_model_name">Nombre del modelo</string>
+    <string name="privacy_ai_api_key">Clave API (opcional para Ollama LAN)</string>
+    <string name="privacy_ai_save">Guardar ajustes</string>
+    <string name="privacy_ai_test">Probar conexión</string>
+    <string name="privacy_ai_testing">Probando…</string>
+    <string name="privacy_ai_inspect_json">Inspeccionar JSON saliente</string>
+    <string name="privacy_json_preview_title">Vista previa del JSON saliente</string>
+    <string name="privacy_json_preview_body_fmt">Carga útil minimizada (sin identificadores directos) enviada a %1$s. Sin nombres, correos, fechas, GPS ni IDs. Nota: tu proveedor cloud sí ve tu clave API y tu IP.</string>
+
+    <string name="privacy_hc_access_fmt">Acceso Health Connect (%1$d/%2$d)</string>
+    <string name="privacy_hc_manage_button">Gestionar acceso Health Connect</string>
+    <string name="privacy_status_granted">CONCEDIDO</string>
+    <string name="privacy_status_denied">DENEGADO</string>
+
+    <string name="privacy_export_section">Exportación y borrado local</string>
+    <string name="privacy_export_json">Exportar JSON</string>
+    <string name="privacy_export_csv">Exportar CSV</string>
+    <string name="privacy_delete_button">Borrar todos los datos y claves</string>
+    <string name="privacy_delete_dialog_title">¿Borrar todos los datos locales?</string>
+    <string name="privacy_delete_dialog_body">Esto elimina permanentemente la base cifrada Room (métricas, puntuaciones, agua, comida y diario) Y las claves API IA cifradas. Tus registros de Health Connect nunca se modifican.</string>
+    <string name="privacy_delete_confirm">BORRAR TODO</string>
+
+    <!-- Snackbars -->
+    <string name="snack_hc_settings_error">No se pueden abrir los ajustes de Health Connect: %1$s</string>
+    <string name="snack_hc_update_error">No se puede abrir la actualización de Health Connect: %1$s</string>
+    <string name="snack_no_handler">Sin manejador</string>
+    <string name="snack_ai_saved">Ajustes de IA guardados de forma segura.</string>
+    <string name="snack_data_deleted">Base local y claves API eliminadas.</string>
+    <string name="snack_export_json_ok">Archivo JSON local exportado.</string>
+    <string name="snack_export_csv_ok">Archivo CSV local exportado.</string>
+    <string name="snack_export_failed">Error al exportar: %1$s</string>
+    <string name="snack_export_write_error">No se pudo escribir el archivo</string>
+
+    <!-- Crash Reporter -->
+    <string name="crash_dialog_title">Registro de fallo saneado</string>
+    <string name="crash_dialog_body">Solo incluye versión, SDK, hilo y traza. Sin datos de salud ni claves API.</string>
+    <string name="crash_banner_fmt">FALLO PREVIO DETECTADO · %1$s</string>
+    <string name="crash_view_log">Ver registro</string>
+    <string name="crash_copy_share">Copiar / Compartir</string>
+    <string name="crash_discard">Descartar</string>
+    <string name="crash_copied">Registro copiado al portapapeles.</string>
+    <string name="crash_share_chooser">Compartir registro</string>
+    <string name="crash_no_share_handler">No hay app para compartir; registro copiado.</string>
+
+    <!-- Permissions Rationale Activity -->
+    <string name="rationale_body">Lumen Health solicita acceso de solo lectura a Health Connect únicamente para calcular puntuaciones de bienestar y tendencias en este dispositivo. Los resúmenes diarios se guardan en Room + SQLCipher (AES-256) protegido por Android Keystore y excluido de copias en la nube. La red está desactivada salvo que actives BYOK / Ollama LAN con resúmenes numéricos sin identificadores directos.</string>
+    <string name="rationale_guarantees_title">Garantías de privacidad</string>
+    <string name="rationale_guarantee_1">• Solo lectura (nunca escribe ni borra registros)</string>
+    <string name="rationale_guarantee_2">• Red: solo BYOK / Ollama LAN opcional</string>
+    <string name="rationale_guarantee_3">• Cero analítica, reportes automáticos o anuncios</string>
+    <string name="rationale_guarantee_4">• Excluido de copias en la nube y transferencias</string>
+    <string name="rationale_guarantee_5">• Permisos parciales soportados de forma segura</string>
+    <string name="rationale_data_types_title">Tipos de datos solicitados</string>
+
+    <!-- Historical Day Browsing -->
+    <string name="date_today">Hoy</string>
+    <string name="date_prev_cd">Día anterior</string>
+    <string name="date_next_cd">Día siguiente</string>
+    <string name="date_empty_title">Sin datos registrados este día</string>
+    <string name="date_empty_body">Solo los días sincronizados con Health Connect se almacenan localmente en tu bóveda cifrada.</string>
+    <string name="date_jump_today">Volver a Hoy</string>
+    <string name="home_sync_today">Sync hoy</string>
+    <string name="date_history_tag">Historial</string>
+
+    <!-- Nutrition & Food Logging -->
+    <string name="nutrition_title">Nutrición</string>
+    <string name="nutrition_kcal_unit">kcal</string>
+    <string name="nutrition_protein">Proteína</string>
+    <string name="nutrition_carbs">Carbos</string>
+    <string name="nutrition_fat">Grasa</string>
+    <string name="nutrition_log_food">+ Añadir</string>
+    <string name="nutrition_targets_button">Metas</string>
+    <string name="nutrition_empty_day">No hay comidas registradas hoy.</string>
+    <string name="nutrition_cd_delete_entry">Eliminar comida</string>
+    <string name="nutrition_meal_breakfast">Desayuno</string>
+    <string name="nutrition_meal_lunch">Almuerzo</string>
+    <string name="nutrition_meal_dinner">Cena</string>
+    <string name="nutrition_meal_snack">Snack</string>
+
+    <string name="food_sheet_title">Registrar comida</string>
+    <string name="food_recent_title">Repetir rápido</string>
+    <string name="food_name_label">Nombre</string>
+    <string name="food_serving_label">Porción (opcional, ej. 1 bol, 150 g)</string>
+    <string name="food_calories_label">Calorías (kcal)</string>
+    <string name="food_protein_short">P (g)</string>
+    <string name="food_carbs_short">C (g)</string>
+    <string name="food_fat_short">G (g)</string>
+    <string name="food_save_button">Guardar</string>
+    <string name="food_logged_day_title">Registrado este día</string>
+    <string name="food_name_required">Introduce nombre y calorías.</string>
+    <string name="snack_food_logged">Comida guardada localmente.</string>
+    <string name="snack_food_deleted">Comida eliminada.</string>
+
+    <string name="targets_sheet_title">Metas nutricionales</string>
+    <string name="targets_mode_auto">Mifflin-St Jeor</string>
+    <string name="targets_mode_manual">Manual</string>
+    <string name="targets_sex_label">Sexo de referencia (TMB)</string>
+    <string name="targets_sex_male">Hombre</string>
+    <string name="targets_sex_female">Mujer</string>
+    <string name="targets_sex_unspecified">Sin especificar</string>
+    <string name="targets_age_label">Edad (años)</string>
+    <string name="targets_height_label">Altura (cm)</string>
+    <string name="targets_height_ft_label">Altura (ft)</string>
+    <string name="targets_height_in_label">Altura (in)</string>
+    <string name="targets_weight_label">Peso (kg)</string>
+    <string name="targets_weight_lbs_label">Peso (lbs)</string>
+    <string name="targets_activity_label">Nivel de actividad</string>
+    <string name="targets_activity_sedentary">Sedentario</string>
+    <string name="targets_activity_light">Ligero</string>
+    <string name="targets_activity_moderate">Moderado</string>
+    <string name="targets_activity_active">Activo</string>
+    <string name="targets_activity_very_active">Muy activo</string>
+    <string name="targets_goal_label">Objetivo</string>
+    <string name="targets_goal_lose">Bajar (−400)</string>
+    <string name="targets_goal_maintain">Mantener</string>
+    <string name="targets_goal_gain">Subir (+300)</string>
+    <string name="targets_preview_bmr">Gasto en reposo (TMB)</string>
+    <string name="targets_preview_tdee">Gasto diario (TDEE)</string>
+    <string name="targets_preview_daily">Meta diaria</string>
+    <string name="targets_midpoint_note">«Sin especificar» usa una estimación intermedia estándar.</string>
+    <string name="targets_macro_summary_fmt">%1$s %2$dg · %3$s %4$dg · %5$s %6$dg</string>
+    <string name="targets_floor_note">Ajustado al mínimo seguro de bienestar general.</string>
+    <string name="targets_incomplete_note">Introduce edad, altura y peso para calcular TMB/TDEE (2.000 kcal por defecto).</string>
+    <string name="targets_disclaimer">Solo estimaciones de bienestar general — no es consejo clínico ni dietético.</string>
+    <string name="targets_save_button">Guardar metas</string>
+    <string name="targets_privacy_row">Metas nutricionales (TMB / TDEE)</string>
+    <string name="targets_privacy_sub">Configurar Mifflin-St Jeor o metas manuales</string>
+    <string name="snack_targets_saved">Metas nutricionales guardadas.</string>
+
+    <string name="water_goal_fmt_unit">Meta %1$s</string>
+    <string name="water_hc_included_unit">Incluye %1$s de Health Connect</string>
+
+    <!-- Clean-Room Wellness Intelligence -->
+    <string name="sleep_need_title">Sueño recomendado</string>
+    <string name="sleep_debt_label">Deuda</string>
+    <string name="sleep_need_base">Base</string>
+    <string name="sleep_need_strain">Carga del día</string>
+    <string name="sleep_need_debt">Deuda acum. (7d)</string>
+    <string name="sleep_need_nap">Crédito siesta</string>
+    <string name="cardio_points_title">Puntos cardio sem.</string>
+    <string name="cardio_points_fmt">%1$d / %2$d pts</string>
+    <string name="cardio_points_active_days">%1$d días activos (7 días)</string>
+    <string name="journal_title">Diario de hábitos</string>
+    <string name="journal_count_fmt">%1$d/%2$d marcados</string>
+    <string name="journal_caffeine">Cafeína tras 14:00</string>
+    <string name="journal_late_meal">Cena tardía</string>
+    <string name="journal_alcohol">Alcohol</string>
+    <string name="journal_creatine">Creatina</string>
+    <string name="journal_cold">Exposición al frío</string>
+    <string name="journal_stretch">Estiramientos noche</string>
+
+    <!-- Home Screen Widgets -->
+    <string name="widget_recovery_label">Lumen Recuperación</string>
+    <string name="widget_water_label">Lumen Agua</string>
+    <string name="widget_daily_label">Lumen Resumen</string>
+    <string name="widget_recovery_desc">Recuperación diaria, FC en reposo y sueño recomendado</string>
+    <string name="widget_water_desc">Progreso de hidratación con añadido rápido</string>
+    <string name="widget_daily_desc">Pasos diarios, calorías vs meta y carga</string>
+    <string name="widget_calibrating_fmt">Calibrando (%1$d/3)</string>
+    <string name="widget_ready">Listo</string>
+    <string name="widget_calories_label">Calorías</string>
+    <string name="widget_water_goal_short">Meta %1$s</string>
+    <string name="widget_locked_message">Bloqueado — toca para abrir</string>
+    <string name="widget_sleep_need_short">Meta %1$s</string>
+    <string name="widget_sleep_debt_short">Deuda %1$s</string>
+    <string name="widget_strain_short">Carga %1$s</string>
+
+    <!-- Compliance, EU AI Act Art. 50, 18+ Attestation & Licenses -->
+    <string name="ai_act_banner">Asistente IA (Automatizado — No es un humano ni un médico)</string>
+    <string name="byok_optin_dialog_title">Aviso de privacidad de IA externa</string>
+    <string name="byok_optin_dialog_body">Las solicitudes BYOK en la nube NO son anónimas para tu proveedor: tu clave API y dirección IP vinculan cada solicitud a tu cuenta. Solo se eliminan identificadores directos (minimización). Para privacidad total, usa Ollama LAN o el modo sin conexión.</string>
+    <string name="byok_optin_dialog_confirm">Entiendo, activar</string>
+    <string name="attestation_title">Antes de empezar</string>
+    <string name="attestation_body">Lumen Health es una herramienta local de bienestar general — no es un dispositivo médico. Todos los datos quedan cifrados en tu dispositivo. No se recopila fecha de nacimiento ni identidad.</string>
+    <string name="attestation_checkbox">Confirmo que tengo 18 años o más y entiendo que esta app solo ofrece estimaciones de bienestar general.</string>
+    <string name="attestation_continue">Continuar</string>
+    <string name="privacy_hide_calories_title">Ocultar calorías y metas de peso</string>
+    <string name="privacy_hide_calories_sub">Oculta las tarjetas y metas de calorías en Inicio, Salud y widgets</string>
+    <string name="emergency_footer_note">No es un servicio médico ni de crisis. En emergencias llama al 112 (UE) o al 911 (EE. UU.).</string>
+    <string name="privacy_about_section">Acerca de</string>
+    <string name="privacy_about_version_fmt">Lumen Health %1$s · Licencia MIT</string>
+    <string name="privacy_open_source_licenses">Licencias de código abierto</string>
+    <string name="licenses_sheet_title">Licencias y avisos legales</string>
+</resources>

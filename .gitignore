@@ -1,0 +1,46 @@
+# Android / Gradle build outputs
+.gradle/
+build/
+app/build/
+.kotlin/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+
+# Local environment & signing keys
+local.properties
+keystore.properties
+signing.properties
+*.jks
+*.keystore
+*.pem
+*.p12
+*.key
+.env
+.env.*
+
+# Personal health exports
+lumen-health-export-*.json
+lumen-health-export-*.csv
+
+# Future proprietary / local AAR binaries
+libs/*.aar
+app/libs/*.aar
+samsung-health-sensor-api*.aar
+**/*.aar
+
+# OS files
+.DS_Store
+Thumbs.db

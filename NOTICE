@@ -1,0 +1,73 @@
+Lumen Health — Third-Party Open Source Notices
+================================================
+
+Lumen Health itself is licensed under the MIT License (see LICENSE).
+This software incorporates or links to the following third-party components:
+
+------------------------------------------------------------------------
+1. SQLCipher Community Edition (BSD 3-Clause License)
+------------------------------------------------------------------------
+Copyright (c) 2008-2026, ZETETIC, LLC.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice,
+  this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+* Neither the name of ZETETIC LLC nor the names of its contributors may be
+  used to endorse or promote products derived from this software without
+  specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY ZETETIC LLC ''AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+EVENT SHALL ZETETIC LLC BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+------------------------------------------------------------------------
+2. OpenSSL (bundled with SQLCipher native libraries)
+------------------------------------------------------------------------
+This product includes software developed by the OpenSSL Project for use
+in the OpenSSL Toolkit (https://www.openssl.org/).
+
+This product includes cryptographic software written by Eric Young
+(eay@cryptsoft.com).
+This product includes software written by Tim Hudson (tjh@cryptsoft.com).
+
+OpenSSL 3.x is licensed under the Apache License, Version 2.0.
+
+------------------------------------------------------------------------
+3. SQLite (Public Domain)
+------------------------------------------------------------------------
+SQLite is in the Public Domain. The authors disclaim copyright to the
+SQLite source code.
+
+------------------------------------------------------------------------
+4. AndroidX, Jetpack Compose, Room, Glance, Health Connect & Kotlinx
+------------------------------------------------------------------------
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use these files except in compliance with the License.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Components include:
+- androidx.core:core-ktx
+- androidx.lifecycle:*
+- androidx.activity:activity-compose
+- androidx.compose.* (UI, Graphics, Material 3)
+- androidx.room:*
+- androidx.sqlite:sqlite-ktx
+- androidx.biometric:biometric
+- androidx.glance:glance-appwidget
+- androidx.health.connect:connect-client
+- org.jetbrains.kotlinx:kotlinx-coroutines-*

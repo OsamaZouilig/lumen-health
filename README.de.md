@@ -82,12 +82,6 @@ Die Release-Signierung liest Zugangsdaten aus einer nicht versionierten `keystor
 
 ---
 
-## Repository-Grenze (`samsungRaw`)
-
-Direktes Wear-OS-Sensorstreaming (`samsungRaw`) liegt in einem **separaten Repository**, um eingeschränkte Samsung-SDK-Binärdateien (z. B. `samsung-health-sensor-api*.aar`) aus diesem öffentlichen MIT-Repository fernzuhalten. Dieses Repository enthält ausschließlich die offene `universal`-Variante für Health Connect.
-
----
-
 ## Dokumentation & Rechtliches
 
 - [LICENSE](LICENSE) — MIT-Lizenz (nur Quellcode)

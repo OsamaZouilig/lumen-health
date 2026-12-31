@@ -82,12 +82,6 @@ La firma release lee credenciales desde un archivo `keystore.properties` no vers
 
 ---
 
-## Límite del repositorio (`samsungRaw`)
-
-La transmisión directa de sensores de Wear OS (`samsungRaw`) reside en un **repositorio separado** para mantener los binarios restringidos del SDK de Samsung (por ejemplo, `samsung-health-sensor-api*.aar`) fuera de este repositorio público MIT. Este repositorio solo incluye la variante abierta `universal` con Health Connect.
-
----
-
 ## Documentación y avisos legales
 
 - [LICENSE](LICENSE) — Licencia MIT (solo código fuente)

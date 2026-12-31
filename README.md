@@ -82,12 +82,6 @@ Release signing reads credentials from an untracked `keystore.properties` file o
 
 ---
 
-## Repository Boundary (`samsungRaw`)
-
-Raw Wear OS sensor streaming (`samsungRaw`) lives in a **separate repository** to keep restricted Samsung SDK binaries (e.g., `samsung-health-sensor-api*.aar`) out of this public MIT-licensed repository. This repository ships only the open `universal` Health Connect flavor.
-
----
-
 ## Documentation & Legal
 
 - [LICENSE](LICENSE) — MIT License (source code only)

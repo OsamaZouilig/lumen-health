@@ -35,7 +35,7 @@ Thank you for helping improve **Lumen Health**! This guide keeps contributions c
 
 To keep this public MIT repository legally clean and safe:
 
-- **No proprietary or restricted SDK binaries:** Do **not** commit Samsung Health Sensor AARs (`samsung-health-sensor-api*.aar`), Watch SDK binaries, or other vendor-restricted files. Raw Wear OS sensor integration (`samsungRaw`) belongs in a separate repository.
+- **No proprietary or restricted SDK binaries:** Do **not** commit Samsung Health Sensor AARs (`samsung-health-sensor-api*.aar`), Watch SDK binaries, or other vendor-restricted files.
 - **No copyleft code copy-pastes:** Do **not** paste or incorporate `GPL`, `LGPL`, or `AGPL`-licensed source code into pull requests. All contributions must be original or compatible with the MIT License.
 - **No secrets or personal data:** Never commit API keys, `local.properties`, `keystore.properties`, `signing.properties`, `*.jks`, `*.keystore`, `.env` files, or personal health exports.
 - **Do not alter `LICENSE`:** Keep the verbatim SPDX MIT License text unmodified.

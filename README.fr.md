@@ -82,12 +82,6 @@ La signature release lit les identifiants depuis un fichier `keystore.properties
 
 ---
 
-## Limite du dépôt (`samsungRaw`)
-
-La lecture brute des capteurs Wear OS (`samsungRaw`) réside dans un **dépôt séparé** afin de maintenir les binaires restreints du SDK Samsung (ex. `samsung-health-sensor-api*.aar`) hors de ce dépôt public sous licence MIT. Ce dépôt inclut uniquement la variante ouverte `universal` basée sur Health Connect.
-
----
-
 ## Documentation et mentions légales
 
 - [LICENSE](LICENSE) — Licence MIT (code source uniquement)

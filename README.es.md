@@ -2,13 +2,34 @@
 
 # Lumen Health
 
-![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-7F569C)
+![Version 1.4.3](https://img.shields.io/badge/Version-1.4.3-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
 ![Languages: EN / FR / ES / DE](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20ES%20%7C%20DE-9A7CB0)
 
-**Lumen Health** es un panel de bienestar para Android **local-first**, sin telemetría y cifrado, construido con Kotlin y Jetpack Compose. Lee tus datos diarios desde Health Connect, los guarda localmente en una base SQLCipher AES-256 protegida por Android Keystore y muestra tendencias claras y explicables sin servidores del desarrollador ni rastreo.
+**Un panel de bienestar privado para Android que convierte los datos de Health Connect en tendencias diarias comprensibles — sin cuentas ni rastreo del desarrollador.**
+
+Construido con Kotlin y Jetpack Compose, Lumen Health lee tus datos de Health Connect en modo de solo lectura, los guarda en una base SQLCipher AES-256 protegida por Android Keystore y explica cada puntuación con transparencia.
+
+---
+
+## Capturas de pantalla (Modo demo)
+
+| Inicio · Pasos y FC | Inicio · SpO₂, Agua y Punt. | Salud · Carga y Anillos | Análisis IA |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/en/1.png" width="210" alt="Pantalla de inicio con pasos y frecuencia cardíaca en modo demo" /> | <img src="docs/screenshots/en/2.png" width="210" alt="Pantalla de inicio con SpO2, puntuación diaria, agua y nutrición" /> | <img src="docs/screenshots/en/3.png" width="210" alt="Pantalla de salud con Carga diaria 0-100 y anillos de actividad" /> | <img src="docs/screenshots/en/4.png" width="210" alt="Panel de análisis de bienestar IA en modo local" /> |
+
+---
+
+## Descargar la última versión
+
+- **GitHub Releases (APK firmado):** Descarga **`v1.4.3`** (`com.lumenhealth.app`) desde **[GitHub Releases](https://github.com/OsamaZouilig/lumen-health/releases/latest)**.
+- **Actualización automática con Obtainium:** Añade `https://github.com/OsamaZouilig/lumen-health` en **[Obtainium](https://github.com/ImranR98/Obtainium)** para obtener directamente el APK `githubRelease` firmado (`com.lumenhealth.app`) sin tiendas intermediarias.
+- **F-Droid:** Merge Request de envío abierta — **[fdroid/fdroiddata!65285](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/65285)**.
+- **Google Play Store:** Planeado (variante `play` preparada).
+
+> **Instalación y verificación:** Activa *Instalar aplicaciones desconocidas* para tu navegador u Obtainium y compara la suma SHA-256 del APK con la indicada en las notas de la versión en GitHub antes de instalar.
 
 ---
 
@@ -39,28 +60,29 @@
 - **Hidratación y Nutrición:** Registro local de agua y comidas con calculadora determinista **Mifflin-St Jeor (TMB/TDEE y macros)** con límites de seguridad no clínicos (`max(TMB, 1.200 / 1.500 kcal)` y déficit máximo del 25 %) y opción **Ocultar objetivos de calorías y peso**.
 - **Widgets de Jetpack Glance:** Tres widgets con estética Lavanda (**Recuperación**, **Agua rápida** y **Resumen diario**) con privacidad ante bloqueo de app, textos localizados, vistas previas XML e imágenes estáticas para el launcher.
 - **Localización instantánea:** Cambio inmediato sin reiniciar entre **English (`EN`)**, **Français (`FR`)**, **Español (`ES`)** y **Deutsch (`DE`)**.
-- **Portabilidad y borrado:** Exportación local JSON/CSV mediante Android Storage Access Framework (SAF) y borrado en un toque de todas las tablas Room y claves de IA cifradas.
+- **Portabilidad, copia ZIP cifrada y modo demo:** Exporta y restaura archivos **`.zip` AES-256** protegidos por contraseña (más JSON/CSV sin cifrar con aviso explícito), borra todos los datos/claves en un toque o activa el **Modo demo** en memoria.
 
 ---
 
-## Capturas de pantalla
+## Verificación y pruebas (`v1.4.3`)
 
-Las capturas se publicarán en `docs/screenshots/`:
-
-| Inicio | Salud | Privacidad e IA | Widgets Glance |
-| :---: | :---: | :---: | :---: |
-| ![Inicio](docs/screenshots/home.png) | ![Salud](docs/screenshots/health.png) | ![Privacidad](docs/screenshots/privacy.png) | ![Widgets](docs/screenshots/widgets.png) |
+- **Pruebas unitarias:** `85/85` aprobadas (`22` suites, `0` fallos, `0` errores, `0` omitidas) mediante `./gradlew testGithubDebugUnitTest`.
+- **Firma release verificada:** Tanto el APK `githubRelease` como el AAB `playRelease` están reducidos con R8, firmados y verificados con `apksigner verify --print-certs` y `jarsigner -verify`.
+- **Alineación ELF de 16 KB:** Verificada con `zipalign -c -P 16 -v 4` (compatible con Android 15+).
+- **Metadatos limpios para F-Droid:** `dependenciesInfo` de Gradle está desactivado (`includeInApk = false`, `includeInBundle = false`), con `0` entradas de metadatos de dependencias en APK y AAB.
 
 ---
 
-## Compilación e instalación
+## Limitaciones conocidas
 
-### Instalar y actualizar automáticamente con Obtainium
-Puedes instalar y mantener Lumen Health actualizado automáticamente usando [Obtainium](https://github.com/ImranR98/Obtainium) añadiendo la URL del repositorio:
+- **Solo almacenamiento local:** Sin sincronización automática en la nube. Las copias y migraciones dependen de exportar/restaurar manualmente archivos **`.zip` AES-256** protegidos por contraseña.
+- **Requiere Health Connect:** La lectura biométrica depende de Health Connect en Android y apps o wearables compatibles.
+- **Calibración de referencias:** Las referencias móviles de 14 días y estimaciones de recuperación necesitan al menos 3 días de datos sincronizados (`Calibrando X/3`) para estabilizarse.
+- **La IA en la nube BYOK opcional no es anónima:** Los proveedores externos reciben tu clave API y tu dirección IP. Usa el modo **Reglas locales** u **Ollama en loopback** para cero transmisión externa.
 
-`https://github.com/OsamaZouilig/lumen-health`
+---
 
-Obtainium descarga el APK `githubRelease` firmado (`com.lumenhealth.app`) directamente desde GitHub Releases sin ningún intermediario de tiendas de terceros.
+## Compilar desde el código fuente
 
 ### Requisitos previos
 - JDK 17+ (o el JBR incluido en Android Studio)

@@ -2,13 +2,34 @@
 
 # Lumen Health
 
-![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-7F569C)
+![Version 1.4.3](https://img.shields.io/badge/Version-1.4.3-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
 ![Languages: EN / FR / ES / DE](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20ES%20%7C%20DE-9A7CB0)
 
-**Lumen Health** is a local-first, zero-telemetry, encrypted Android wellness dashboard built with Kotlin and Jetpack Compose. It reads your daily wellness metrics from Health Connect, stores everything locally inside an AES-256 SQLCipher database protected by Android Keystore, and gives you clear, explainable daily trends without developer servers or tracking.
+**A private Android wellness dashboard that turns Health Connect data into understandable daily trends — without accounts or developer tracking.**
+
+Built with Kotlin and Jetpack Compose, Lumen Health reads your Health Connect metrics in read-only mode, keeps everything inside an AES-256 SQLCipher database protected by Android Keystore, and explains every score transparently.
+
+---
+
+## Screenshots (Demo Mode)
+
+| Home · Steps & HR | Home · SpO₂, Water & Score | Health · Daily Load & Rings | AI Wellness Insights |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/en/1.png" width="210" alt="Home screen showing steps chart and heart rate waveform in Demo Mode" /> | <img src="docs/screenshots/en/2.png" width="210" alt="Home screen showing SpO2, Daily Score, Water tracker, and Nutrition summary" /> | <img src="docs/screenshots/en/3.png" width="210" alt="Health screen showing Daily Load 0-100 and Body Activity concentric rings" /> | <img src="docs/screenshots/en/4.png" width="210" alt="AI Wellness Insights sheet showing local rule-based summary and disclosures" /> |
+
+---
+
+## Download Latest Release
+
+- **GitHub Releases (Signed APK):** Download **`v1.4.3`** (`com.lumenhealth.app`) from **[GitHub Releases](https://github.com/OsamaZouilig/lumen-health/releases/latest)**.
+- **Auto-Update via Obtainium:** Add `https://github.com/OsamaZouilig/lumen-health` in **[Obtainium](https://github.com/ImranR98/Obtainium)** to fetch signed `githubRelease` APKs (`com.lumenhealth.app`) directly from GitHub Releases with zero third-party store intermediary.
+- **F-Droid:** Submission Merge Request open — **[fdroid/fdroiddata!65285](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/65285)**.
+- **Google Play Store:** Planned (`play` flavor prepared).
+
+> **Install & verify tip:** Enable *Install unknown apps* for your browser or Obtainium, and compare the downloaded APK's SHA-256 checksum against the release notes on GitHub before installing.
 
 ---
 
@@ -43,24 +64,25 @@
 
 ---
 
-## Screenshots
+## Verification & Testing (`v1.4.3`)
 
-Screenshots will be published in `docs/screenshots/`:
-
-| Home | Health | Privacy & AI | Glance Widgets |
-| :---: | :---: | :---: | :---: |
-| ![Home](docs/screenshots/home.png) | ![Health](docs/screenshots/health.png) | ![Privacy](docs/screenshots/privacy.png) | ![Widgets](docs/screenshots/widgets.png) |
+- **Unit tests:** `85/85` passing (`22` suites, `0` failures, `0` errors, `0` skipped) via `./gradlew testGithubDebugUnitTest`.
+- **Signed release verification:** Both the `githubRelease` APK and `playRelease` AAB are R8-minified, signed, and verified with `apksigner verify --print-certs` and `jarsigner -verify`.
+- **16 KB ELF page alignment:** Verified with `zipalign -c -P 16 -v 4` (Android 15+ compliant).
+- **F-Droid clean metadata:** Gradle `dependenciesInfo` is disabled (`includeInApk = false`, `includeInBundle = false`), producing `0` dependency-metadata entries in both APK and AAB.
 
 ---
 
-## Build & Install
+## Known Limitations
 
-### Install & Auto-Update via Obtainium
-You can install and keep Lumen Health automatically updated using [Obtainium](https://github.com/ImranR98/Obtainium) by adding the repository URL:
+- **Local-only storage:** There is no automatic cloud sync. Backups and transfers between devices rely on manual password-protected **AES-256 `.zip`** export and restore.
+- **Requires Health Connect:** Biometric reads depend on Android's Health Connect platform and compatible connected fitness apps or wearables.
+- **Baseline calibration:** Rolling 14-day baselines and recovery estimates need at least 3 days of synced data (`Calibrating X/3`) before stabilizing.
+- **Optional BYOK Cloud AI is not anonymous:** External cloud AI endpoints receive your personal API key and IP address. Use **Offline Rule-Based** mode or loopback-only **Ollama** for zero external data transmission.
 
-`https://github.com/OsamaZouilig/lumen-health`
+---
 
-Obtainium fetches the signed `githubRelease` APK (`com.lumenhealth.app`) directly from GitHub Releases with zero third-party store intermediary.
+## Build from Source
 
 ### Prerequisites
 - JDK 17+ (or Android Studio's bundled JBR)

@@ -32,6 +32,9 @@ When **App Lock (Biometric / Device Credential)** is enabled, Glance home-screen
 - **Unencrypted Export (JSON / CSV):** Protected by an explicit warning dialog. Once exported outside the app, plain JSON and CSV files are **no longer encrypted by SQLCipher** and protecting or deleting them is your responsibility.
 - **Delete All Local Data:** Tap **Delete all local data & API keys** in Privacy settings to permanently wipe Room tables, close/delete the SQLCipher DB file, remove Keystore keys (`pulsevault_sqlcipher_kek`, `pulsevault_ai_config_kek`), preferences, and local crash reports. Health Connect records remain untouched.
 
+### Contact
+For privacy questions or requests, contact: **samazouilig@outlook.fr**.
+
 ---
 
 ## Français
@@ -64,3 +67,6 @@ Lorsque le **Verrouillage de l'application (biométrie / code)** est activé, le
 ### Responsabilité d'export SAF et effacement local en un geste
 - **Export (JSON / CSV) :** Vous pouvez exporter votre historique via l'Android Storage Access Framework (`Confidentialité → Exporter JSON / CSV`). Une fois exportés hors de l'application, ces fichiers **ne sont plus chiffrés par SQLCipher** : leur protection et leur suppression relèvent de votre responsabilité.
 - **Tout supprimer localement :** Le bouton **Supprimer toutes les données locales et clés API** efface définitivement toutes les tables Room (résumés, scores, eau, repas, journal d'habitudes) ainsi que les paramètres et clés IA chiffrés par le Keystore. Les données Health Connect restent intactes.
+
+### Contact
+Pour toute question relative à la confidentialité : **samazouilig@outlook.fr**.

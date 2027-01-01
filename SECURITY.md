@@ -35,6 +35,8 @@ Report vulnerabilities privately using **GitHub Private Vulnerability Reporting*
 
 We aim to acknowledge reports promptly and publish a verified fix with release notes.
 
+If you cannot use GitHub Advisories, you may also email **samazouilig@outlook.fr** privately.
+
 ## Non-Commercial FOSS & EU Cyber Resilience Act (CRA) Notice
 
 Lumen Health is **non-commercial free and open-source software (FOSS)** distributed under the MIT License without commercial support or fee. It provides **no EU Cyber Resilience Act (CRA) compliance attestations, CE markings, or commercial regulatory warranties** to downstream commercial integrators, distributors, or manufacturers incorporating this code into commercial products.

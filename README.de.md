@@ -55,6 +55,13 @@ Screenshots werden in `docs/screenshots/` veröffentlicht:
 
 ## Erstellen & Installieren
 
+### Über Obtainium installieren & automatisch aktualisieren
+Du kannst Lumen Health mit [Obtainium](https://github.com/ImranR98/Obtainium) installieren und automatisch aktuell halten, indem du die Repository-URL hinzufügst:
+
+`https://github.com/OsamaZouilig/lumen-health`
+
+Obtainium lädt die signierte `githubRelease`-APK direkt aus den GitHub Releases — ganz ohne Drittanbieter-App-Store dazwischen.
+
 ### Voraussetzungen
 - JDK 17+ (oder das gebündelte JBR von Android Studio)
 - Android SDK mit API-37-Plattform und Build Tools `36.0.0`

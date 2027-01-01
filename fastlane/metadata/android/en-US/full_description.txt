@@ -1,0 +1,13 @@
+Lumen Health is a local-first, zero-telemetry Android wellness dashboard built with Jetpack Compose. It reads your Health Connect metrics in read-only mode and stores all history inside an on-device encrypted database — with no developer servers, no user accounts, no analytics, and no ads.
+
+Key Features
+- Read-Only Health Connect Sync: Reads heart rate, resting heart rate, sleep sessions & stages, steps, exercise, SpO2, blood pressure, and optional hydration. Never writes to or deletes Health Connect records.
+- Encrypted Local Storage: Room + SQLCipher (AES-256) database with a random 256-bit passphrase wrapped by a non-exportable Android Keystore key. Cloud backups and Android 12+ device-to-device transfers are explicitly disabled.
+- Transparent Wellness Scores: Derived resting HR (sleep P10 fallback), 14-day rolling baseline, Daily Load (0–100 scale), sleep & recovery scores, Dynamic Sleep Need/Debt, and Weekly Cardio Points — each with a "How is this calculated?" breakdown.
+- Hydration, Nutrition & Behavior Journal: Local water tracking, meal logging with Mifflin-St Jeor BMR/TDEE adult wellness estimates (with non-clinical safety floors), and a daily habit checklist.
+- Encrypted ZIP Backup & Restore: Export and restore standard password-protected WinZip AES-256 .zip archives via Android Storage Access Framework, plus one-tap erasure of local data and keys.
+- Home-Screen Widgets & Privacy Controls: Jetpack Glance widgets (Water, Recovery, Daily Summary), optional Biometric App Lock, FLAG_SECURE screenshot blocking, Metric/Imperial unit switching, Demo Mode (in-memory only), and instant EN/FR/ES/DE localization.
+- Optional AI Insights (Disabled by Default): Defaults to Offline Rule-Based summaries with zero network requests. Optional BYOK cloud AI requires your own user-supplied API key and endpoint (requests include your API key and IP address and are not anonymous to the provider); loopback-only Ollama (localhost / 127.0.0.1) is also supported over HTTPS-enforced network security rules.
+
+Disclaimer
+Lumen Health is a general wellness app for adults (18+) — not a certified or evaluated medical device. Scores, estimates, and optional automated AI summaries are for informational self-reflection only and do not provide medical diagnosis, treatment, or advice.

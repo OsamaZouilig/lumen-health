@@ -1,0 +1,1 @@
+Local-first, encrypted wellness tracker for Health Connect with zero telemetry.

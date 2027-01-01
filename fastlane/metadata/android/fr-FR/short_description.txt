@@ -1,0 +1,1 @@
+Suivi bien-être local et chiffré pour Health Connect, sans aucune télémétrie.

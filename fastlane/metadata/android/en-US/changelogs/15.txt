@@ -1,0 +1,3 @@
+- Changed Android applicationId to com.lumenhealth.app (internal Kotlin namespace unchanged).
+- Note for existing com.pulsevault.app users: Android treats v1.4.2 as a separate install. Export an Encrypted ZIP backup (Privacy -> Encrypted ZIP) before switching, then restore it in the new app.
+- Includes v1.4.1 EN/FR/ES/DE mobile UI polish and v1.4.0 Daily Load (0-100) scale, AES-256 ZIP backup/restore, and in-memory Demo Mode.

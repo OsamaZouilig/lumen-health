@@ -1,0 +1,13 @@
+Lumen Health est un tableau de bord bien-être Android local et sans télémétrie, conçu avec Jetpack Compose. L'application lit vos données Health Connect en lecture seule et conserve tout votre historique dans une base chiffrée sur votre appareil — sans serveur développeur, sans compte, sans analytics et sans publicité.
+
+Fonctionnalités principales
+- Synchronisation Health Connect en lecture seule : fréquence cardiaque, FC au repos, sommeil et phases, pas, exercice, SpO2, tension artérielle et hydratation optionnelle. Aucune écriture ni suppression dans Health Connect.
+- Stockage local chiffré : base Room + SQLCipher (AES-256) protégée par une phrase secrète aléatoire 256 bits chiffrée dans l'Android Keystore. Sauvegardes cloud et transferts Android 12+ appareil à appareil explicitement désactivés.
+- Scores de bien-être transparents : FC au repos dérivée (P10 sommeil si absente), base glissante sur 14 jours, Charge quotidienne (échelle 0–100), scores de sommeil et de récupération, besoin/dette de sommeil dynamique et points cardio hebdomadaires, chacun accompagné du détail de calcul.
+- Hydratation, nutrition et journal d'habitudes : suivi de l'eau, journal des repas avec estimations Mifflin-St Jeor (MB/TDEE) encadrées par des planchers de sécurité non cliniques, et liste d'habitudes quotidiennes.
+- Sauvegarde ZIP chiffrée et restauration : export et restauration d'archives WinZip AES-256 protégées par mot de passe via SAF, ainsi que suppression locale complète en un geste.
+- Widgets et confidentialité : widgets Jetpack Glance (Hydratation, Récupération, Résumé), verrouillage biométrique optionnel, blocage des captures (FLAG_SECURE), unités métriques/impériales, mode démo en mémoire et interface EN/FR/ES/DE.
+- Analyses IA optionnelles (désactivées par défaut) : mode local à règles par défaut (zéro requête réseau). Le mode cloud BYOK optionnel nécessite votre propre clé API et votre point d'accès (votre clé API et votre adresse IP sont transmises au fournisseur ; les requêtes ne sont pas anonymes pour lui) ; Ollama en loopback (localhost / 127.0.0.1) est également pris en charge.
+
+Avertissement
+Lumen Health est une application de bien-être général réservée aux adultes (18+) — ce n'est ni un dispositif médical certifié ni évalué. Les scores, estimations et analyses IA automatisées sont purement informatifs et ne constituent ni un diagnostic, ni un traitement, ni un avis médical.

@@ -60,7 +60,7 @@ Puedes instalar y mantener Lumen Health actualizado automáticamente usando [Obt
 
 `https://github.com/OsamaZouilig/lumen-health`
 
-Obtainium descarga el APK `githubRelease` firmado directamente desde GitHub Releases sin ningún intermediario de tiendas de terceros.
+Obtainium descarga el APK `githubRelease` firmado (`com.lumenhealth.app`) directamente desde GitHub Releases sin ningún intermediario de tiendas de terceros.
 
 ### Requisitos previos
 - JDK 17+ (o el JBR incluido en Android Studio)

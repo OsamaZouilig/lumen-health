@@ -1,0 +1,3 @@
+- Disabled Gradle dependency metadata blob (dependenciesInfo) for F-Droid reproducible-build compliance.
+- Added EN/FR Fastlane store metadata, 512x512 launcher icon, and Demo Mode phone screenshots.
+- No changes to app logic, UI, or security code (com.lumenhealth.app).

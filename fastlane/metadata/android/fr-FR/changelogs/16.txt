@@ -1,0 +1,3 @@
+- Désactivation des métadonnées de dépendances Gradle (dependenciesInfo) pour la conformité F-Droid.
+- Ajout des métadonnées Fastlane EN/FR, de l'icône 512x512 et des captures d'écran en mode démo.
+- Aucun changement de logique, d'interface ni de sécurité (com.lumenhealth.app).

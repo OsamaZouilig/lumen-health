@@ -482,6 +482,40 @@ class DashboardViewModelTest {
         assertTrue(viewModel.dayHistoryState.value.isViewingToday)
     }
 
+    @Test
+    fun demoMode_rebuildsLocalizedFixturesOnLanguageChange() = runTest {
+        val settingsStore = com.pulsevault.app.data.settings.InMemoryAppSettingsStore(
+            com.pulsevault.app.data.settings.AppSettings(language = com.pulsevault.app.data.settings.AppLanguage.EN)
+        )
+        val viewModel = DashboardViewModel(
+            repository = HealthRepository(FakeHealthDataSource(granted = emptySet()), FakeLocalBiometricStore(), fixedClock),
+            clock = fixedClock,
+            appSettingsStore = settingsStore
+        )
+        advanceUntilIdle()
+
+        viewModel.setDemoMode(true)
+        val demoStateEn = viewModel.dayHistoryState.value
+        assertEquals(
+            "Oatmeal & berries",
+            demoStateEn.foodByDate.getValue(demoStateEn.selectedDate).entries.first().name
+        )
+
+        viewModel.updateLanguage(com.pulsevault.app.data.settings.AppLanguage.FR)
+        val demoStateFr = viewModel.dayHistoryState.value
+        assertEquals(
+            "Flocons d'avoine et baies",
+            demoStateFr.foodByDate.getValue(demoStateFr.selectedDate).entries.first().name
+        )
+
+        viewModel.updateLanguage(com.pulsevault.app.data.settings.AppLanguage.DE)
+        val demoStateDe = viewModel.dayHistoryState.value
+        assertEquals(
+            "Haferflocken & Beeren",
+            demoStateDe.foodByDate.getValue(demoStateDe.selectedDate).entries.first().name
+        )
+    }
+
     private class FakeLocalBiometricStore : LocalBiometricStore {
         private val snapshots = linkedMapOf<String, DailySnapshotEntity>()
         private val scores = linkedMapOf<String, DailyScoreEntity>()

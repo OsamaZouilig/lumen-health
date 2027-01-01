@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -295,95 +297,111 @@ fun PulseVaultApp(
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
-            when (activeTab) {
-                PulseVaultTab.HOME -> HomeScreen(
-                    uiState = uiState,
-                    dayHistoryState = dayHistoryState,
-                    waterGoalMl = waterSummary.goalMl,
-                    unitSystem = appSettings.unitSystem,
-                    hideCalorieTargets = appSettings.hideCalorieAndWeightTargets,
-                    nutritionTargets = nutritionTargets,
-                    appLanguage = appSettings.language,
-                    requiredPermissions = viewModel.requiredPermissions,
-                    permissionStatuses = permissionStatuses,
-                    onSelectDate = viewModel::selectDate,
-                    onSelectToday = viewModel::selectToday,
-                    onSyncNow = viewModel::syncNow,
-                    onLogWater = onLogWaterForDay,
-                    onUndoWater = onUndoWaterForDay,
-                    onUpdateWaterGoal = viewModel::updateWaterGoalMl,
-                    onOpenAddFood = onOpenAddFood,
-                    onOpenNutritionTargets = onOpenNutritionTargets,
-                    onRequestPermissions = onRequestPermissions,
-                    onOpenSettings = openManagePermissions,
-                    onUpdateProvider = openProviderUpdate,
-                    onShowExplanation = onShowExplanation
-                )
-                PulseVaultTab.HEALTH -> HealthScreen(
-                    uiState = uiState,
-                    dayHistoryState = dayHistoryState,
-                    hideCalorieTargets = appSettings.hideCalorieAndWeightTargets,
-                    nutritionTargets = nutritionTargets,
-                    appLanguage = appSettings.language,
-                    aiUiState = aiUiState,
-                    onSelectDate = viewModel::selectDate,
-                    onSelectToday = viewModel::selectToday,
-                    onSyncNow = viewModel::syncNow,
-                    onOpenAddFood = onOpenAddFood,
-                    onOpenNutritionTargets = onOpenNutritionTargets,
-                    onDeleteFood = onDeleteFoodForDay,
-                    onToggleJournalHabit = viewModel::toggleJournalHabit,
-                    onGenerateInsight = viewModel::generateInsight,
-                    onSendFollowUp = viewModel::sendInsightFollowUp,
-                    onClearInsightSession = viewModel::clearInsightSession,
-                    onShowExplanation = onShowExplanation
-                )
-                PulseVaultTab.PRIVACY -> PrivacyScreen(
-                    permissionStatuses = permissionStatuses,
-                    aiUiState = aiUiState,
-                    appSettings = appSettings,
-                    onUpdateThemeMode = viewModel::updateThemeMode,
-                    onUpdateLanguage = viewModel::updateLanguage,
-                    onUpdateUnitSystem = viewModel::updateUnitSystem,
-                    onToggleBlockScreenshots = viewModel::setBlockScreenshots,
-                    onToggleAppLock = viewModel::setAppLockEnabled,
-                    onToggleAllowWidgetsWhileLocked = viewModel::setAllowWidgetsWhileLocked,
-                    onToggleHideCalorieTargets = viewModel::setHideCalorieAndWeightTargets,
-                    onOpenNutritionTargets = onOpenNutritionTargets,
-                    onExportJson = viewModel::exportLocalDataJson,
-                    onExportCsv = viewModel::exportLocalDataCsv,
-                    onExportBackupBundle = viewModel::exportBackupBundle,
-                    onRestoreBackupBundle = viewModel::restoreBackupBundle,
-                    isDemoMode = isDemoMode,
-                    onToggleDemoMode = viewModel::setDemoMode,
-                    onSaveAiConfig = onSaveAiConfig,
-                    onTestAiConnection = viewModel::testAiConnection,
-                    onInspectOutgoingJson = viewModel::buildOutgoingJsonPreview,
-                    onManageAccess = openManagePermissions,
-                    onDeleteAllData = onDeleteAllData,
-                    onNotify = showSnackbar
-                )
-            }
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (isDemoMode) {
+                    Surface(
+                        color = palette.warningBg,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = lString(R.string.demo_mode_banner),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = palette.warningText,
+                                    maxLines = 2,
+                                    softWrap = true,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            HorizontalDivider(
+                                color = palette.warningText.copy(alpha = 0.25f),
+                                thickness = 0.5.dp
+                            )
+                        }
+                    }
+                }
 
-            if (isDemoMode) {
-                Surface(
-                    color = palette.warningBg,
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(0.5.dp, palette.warningText.copy(alpha = 0.45f)),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .statusBarsPadding()
-                        .padding(top = 6.dp)
-                ) {
-                    Text(
-                        text = lString(R.string.demo_mode_banner),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.warningText,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                    )
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    when (activeTab) {
+                        PulseVaultTab.HOME -> HomeScreen(
+                            uiState = uiState,
+                            dayHistoryState = dayHistoryState,
+                            waterGoalMl = waterSummary.goalMl,
+                            unitSystem = appSettings.unitSystem,
+                            hideCalorieTargets = appSettings.hideCalorieAndWeightTargets,
+                            nutritionTargets = nutritionTargets,
+                            appLanguage = appSettings.language,
+                            requiredPermissions = viewModel.requiredPermissions,
+                            permissionStatuses = permissionStatuses,
+                            onSelectDate = viewModel::selectDate,
+                            onSelectToday = viewModel::selectToday,
+                            onSyncNow = viewModel::syncNow,
+                            onLogWater = onLogWaterForDay,
+                            onUndoWater = onUndoWaterForDay,
+                            onUpdateWaterGoal = viewModel::updateWaterGoalMl,
+                            onOpenAddFood = onOpenAddFood,
+                            onOpenNutritionTargets = onOpenNutritionTargets,
+                            onRequestPermissions = onRequestPermissions,
+                            onOpenSettings = openManagePermissions,
+                            onUpdateProvider = openProviderUpdate,
+                            onShowExplanation = onShowExplanation,
+                            applyTopStatusBarPadding = !isDemoMode
+                        )
+                        PulseVaultTab.HEALTH -> HealthScreen(
+                            uiState = uiState,
+                            dayHistoryState = dayHistoryState,
+                            hideCalorieTargets = appSettings.hideCalorieAndWeightTargets,
+                            nutritionTargets = nutritionTargets,
+                            appLanguage = appSettings.language,
+                            aiUiState = aiUiState,
+                            onSelectDate = viewModel::selectDate,
+                            onSelectToday = viewModel::selectToday,
+                            onSyncNow = viewModel::syncNow,
+                            onOpenAddFood = onOpenAddFood,
+                            onOpenNutritionTargets = onOpenNutritionTargets,
+                            onDeleteFood = onDeleteFoodForDay,
+                            onToggleJournalHabit = viewModel::toggleJournalHabit,
+                            onGenerateInsight = viewModel::generateInsight,
+                            onSendFollowUp = viewModel::sendInsightFollowUp,
+                            onClearInsightSession = viewModel::clearInsightSession,
+                            onShowExplanation = onShowExplanation,
+                            applyTopStatusBarPadding = !isDemoMode
+                        )
+                        PulseVaultTab.PRIVACY -> PrivacyScreen(
+                            permissionStatuses = permissionStatuses,
+                            aiUiState = aiUiState,
+                            appSettings = appSettings,
+                            onUpdateThemeMode = viewModel::updateThemeMode,
+                            onUpdateLanguage = viewModel::updateLanguage,
+                            onUpdateUnitSystem = viewModel::updateUnitSystem,
+                            onToggleBlockScreenshots = viewModel::setBlockScreenshots,
+                            onToggleAppLock = viewModel::setAppLockEnabled,
+                            onToggleAllowWidgetsWhileLocked = viewModel::setAllowWidgetsWhileLocked,
+                            onToggleHideCalorieTargets = viewModel::setHideCalorieAndWeightTargets,
+                            onOpenNutritionTargets = onOpenNutritionTargets,
+                            onExportJson = viewModel::exportLocalDataJson,
+                            onExportCsv = viewModel::exportLocalDataCsv,
+                            onExportBackupBundle = viewModel::exportBackupBundle,
+                            onRestoreBackupBundle = viewModel::restoreBackupBundle,
+                            isDemoMode = isDemoMode,
+                            onToggleDemoMode = viewModel::setDemoMode,
+                            onSaveAiConfig = onSaveAiConfig,
+                            onTestAiConnection = viewModel::testAiConnection,
+                            onInspectOutgoingJson = viewModel::buildOutgoingJsonPreview,
+                            onManageAccess = openManagePermissions,
+                            onDeleteAllData = onDeleteAllData,
+                            onNotify = showSnackbar,
+                            applyTopStatusBarPadding = !isDemoMode
+                        )
+                    }
                 }
             }
 
@@ -394,7 +412,7 @@ fun PulseVaultApp(
                     onNotify = showSnackbar,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .statusBarsPadding()
+                        .then(if (isDemoMode) Modifier else Modifier.statusBarsPadding())
                 )
             }
         }

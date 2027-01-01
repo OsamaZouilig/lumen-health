@@ -142,7 +142,12 @@
     <string name="trend_metric_rhr">RHR</string>
     <string name="trend_metric_sleep">Schlaf</string>
     <string name="trend_metric_steps">Schritte</string>
-    <string name="trend_metric_strain">Tagesbelastung</string>
+    <string name="trend_metric_strain">Last</string>
+    <string name="trend_window_7d">7T</string>
+    <string name="trend_window_14d">14T</string>
+    <string name="rhr_source_reported">GEMELDET</string>
+    <string name="rhr_source_derived_sleep">ABGELEITET (Schlaf P10)</string>
+    <string name="rhr_source_derived_day">ABGELEITET (Tag P10)</string>
     <string name="trend_empty_fmt">Keine %1$s-Daten — täglich syncen.</string>
     <string name="trend_max_fmt">Max %1$s</string>
     <string name="trend_min_fmt">Min %1$s</string>
@@ -438,4 +443,9 @@
     <string name="demo_mode_title">Demo-Modus (nur im RAM)</string>
     <string name="demo_mode_sub">Zeigt Beispieldaten für Screenshots; schreibt nie in die Datenbank</string>
     <string name="demo_mode_banner">DEMODATEN — FIKTIV</string>
+    <string name="ai_report_cat_inaccurate">Ungenau</string>
+    <string name="ai_report_cat_medical">Medizinische Formulierung</string>
+    <string name="ai_report_cat_format">Sprache / Format</string>
+    <string name="ai_report_cat_other">Sonstiges</string>
+    <string name="privacy_preset_local_ollama">Lokales Ollama</string>
 </resources>

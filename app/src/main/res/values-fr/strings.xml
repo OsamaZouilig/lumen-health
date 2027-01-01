@@ -142,7 +142,12 @@
     <string name="trend_metric_rhr">FC repos</string>
     <string name="trend_metric_sleep">Sommeil</string>
     <string name="trend_metric_steps">Pas</string>
-    <string name="trend_metric_strain">Charge quotidienne</string>
+    <string name="trend_metric_strain">Charge</string>
+    <string name="trend_window_7d">7J</string>
+    <string name="trend_window_14d">14J</string>
+    <string name="rhr_source_reported">DÉCLARÉ</string>
+    <string name="rhr_source_derived_sleep">DÉRIVÉ (sommeil P10)</string>
+    <string name="rhr_source_derived_day">DÉRIVÉ (jour P10)</string>
     <string name="trend_empty_fmt">Aucune donnée %1$s — synchronisez chaque jour.</string>
     <string name="trend_max_fmt">Max %1$s</string>
     <string name="trend_min_fmt">Min %1$s</string>
@@ -439,4 +444,9 @@
     <string name="demo_mode_title">Mode démo (en mémoire)</string>
     <string name="demo_mode_sub">Affiche des données fictives pour captures ; n\'écrit jamais dans la base</string>
     <string name="demo_mode_banner">DONNÉES DÉMO — FICTIVES</string>
+    <string name="ai_report_cat_inaccurate">Inexact</string>
+    <string name="ai_report_cat_medical">Tournure médicale</string>
+    <string name="ai_report_cat_format">Langue / format</string>
+    <string name="ai_report_cat_other">Autre</string>
+    <string name="privacy_preset_local_ollama">Ollama local</string>
 </resources>

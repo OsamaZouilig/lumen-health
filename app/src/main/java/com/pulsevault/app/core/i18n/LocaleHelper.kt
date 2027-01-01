@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import com.pulsevault.app.R
 import com.pulsevault.app.data.settings.AppLanguage
+import com.pulsevault.app.domain.scoring.RestingHrSource
 import com.pulsevault.app.model.BiometricMetric
 import java.util.Locale
 
@@ -85,3 +86,12 @@ fun BiometricMetric.localizedName(): String = when (this) {
     BiometricMetric.SPO2 -> lString(R.string.metric_spo2)
     BiometricMetric.BLOOD_PRESSURE -> lString(R.string.metric_blood_pressure)
 }
+
+fun RestingHrSource.localizedTag(resources: Resources): String = when (this) {
+    RestingHrSource.REPORTED -> resources.getString(R.string.rhr_source_reported)
+    RestingHrSource.DERIVED_SLEEP_P10 -> resources.getString(R.string.rhr_source_derived_sleep)
+    RestingHrSource.DERIVED_DAY_P10 -> resources.getString(R.string.rhr_source_derived_day)
+}
+
+@Composable
+fun RestingHrSource.localizedTag(): String = localizedTag(LocalLocalizedResources.current)

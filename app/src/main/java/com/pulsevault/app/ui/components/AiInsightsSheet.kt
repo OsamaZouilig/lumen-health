@@ -512,7 +512,14 @@ fun AiInsightsSheet(
                             FilterChip(
                                 selected = reportCategory == cat,
                                 onClick = { reportCategory = cat },
-                                label = { Text(cat.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                                label = {
+                                    Text(
+                                        text = cat.localizedLabel(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
                             )
                         }
                     }
@@ -585,4 +592,12 @@ fun AiInsightsSheet(
             }
         )
     }
+}
+
+@Composable
+private fun AiReportCategory.localizedLabel(): String = when (this) {
+    AiReportCategory.INACCURATE -> lString(R.string.ai_report_cat_inaccurate)
+    AiReportCategory.MEDICAL_PHRASING -> lString(R.string.ai_report_cat_medical)
+    AiReportCategory.LANGUAGE_OR_FORMAT -> lString(R.string.ai_report_cat_format)
+    AiReportCategory.OTHER -> lString(R.string.ai_report_cat_other)
 }

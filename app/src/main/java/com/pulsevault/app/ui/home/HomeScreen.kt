@@ -63,6 +63,7 @@ import com.pulsevault.app.R
 import com.pulsevault.app.core.i18n.LocalLocalizedResources
 import com.pulsevault.app.core.i18n.LocaleHelper
 import com.pulsevault.app.core.i18n.lString
+import com.pulsevault.app.core.i18n.localizedTag
 import com.pulsevault.app.core.units.UnitFormatter
 import com.pulsevault.app.core.units.UnitSystem
 import com.pulsevault.app.data.settings.AppLanguage
@@ -114,7 +115,8 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onUpdateProvider: () -> Unit,
     onShowExplanation: (CalculationExplanation) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    applyTopStatusBarPadding: Boolean = true
 ) {
     val palette = LocalPulseVaultColors.current
     val localizedRes = LocalLocalizedResources.current
@@ -124,7 +126,11 @@ fun HomeScreen(
     val grantedByMetric = remember(permissionStatuses) {
         permissionStatuses.associate { it.metric to it.isGranted }
     }
-    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarTop = if (applyTopStatusBarPadding) {
+        WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    } else {
+        0.dp
+    }
 
     val availableDates = dayHistoryState.availableDates
     val selectedIndex = remember(availableDates, dayHistoryState.selectedDate) {
@@ -506,7 +512,7 @@ private fun HomeDayPage(
             val explainRhr = remember(telemetry, localizedRes, onShowExplanation) {
                 {
                     val effectiveRhr = telemetry?.effectiveRestingHrBpm
-                    val sourceLabel = telemetry?.restingHrSource?.tag ?: "—"
+                    val sourceLabel = telemetry?.restingHrSource?.localizedTag(localizedRes) ?: "—"
                     onShowExplanation(
                         CalculationExplanation(
                             title = localizedRes.getString(R.string.explain_rhr_title),
@@ -998,7 +1004,7 @@ private fun HeartRateWaveformCard(
     val latestBpm = telemetry?.latestHrBpm
     val effectiveRhr = telemetry?.effectiveRestingHrBpm
     val isDerivedRhr = telemetry?.reportedRestingHrBpm == null && telemetry?.derivedRestingHrBpm != null
-    val rhrTag = telemetry?.restingHrSource?.tag ?: RestingHrSource.DERIVED_SLEEP_P10.tag
+    val rhrTag = telemetry?.restingHrSource?.localizedTag() ?: RestingHrSource.DERIVED_SLEEP_P10.localizedTag()
     val waveform = telemetry?.hrWaveformBpm.orEmpty()
 
     val samples = remember(waveform, latestBpm) {
@@ -1051,6 +1057,7 @@ private fun HeartRateWaveformCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -1058,8 +1065,9 @@ private fun HeartRateWaveformCard(
                         text = lString(R.string.home_heart_rate),
                         style = MaterialTheme.typography.titleMedium,
                         color = palette.inkPrimary,
-                        maxLines = 1,
-                        softWrap = false
+                        maxLines = 2,
+                        softWrap = true,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     Icon(
                         imageVector = Icons.Outlined.Info,
@@ -1245,9 +1253,8 @@ private fun SpO2CompactCard(
                 text = lString(R.string.home_blood_oxygen),
                 style = MaterialTheme.typography.titleSmall,
                 color = palette.inkSecondary,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 2,
+                softWrap = true
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
@@ -1326,9 +1333,8 @@ private fun DailyScoreCompactCard(
                     text = displayTitle,
                     style = MaterialTheme.typography.titleSmall,
                     color = palette.inkSecondary,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    softWrap = true,
                     modifier = Modifier.weight(1f).padding(end = 4.dp)
                 )
                 Icon(

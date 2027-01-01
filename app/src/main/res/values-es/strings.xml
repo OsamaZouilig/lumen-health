@@ -142,7 +142,12 @@
     <string name="trend_metric_rhr">FCR</string>
     <string name="trend_metric_sleep">Sueño</string>
     <string name="trend_metric_steps">Pasos</string>
-    <string name="trend_metric_strain">Carga diaria</string>
+    <string name="trend_metric_strain">Carga</string>
+    <string name="trend_window_7d">7D</string>
+    <string name="trend_window_14d">14D</string>
+    <string name="rhr_source_reported">REGISTRADO</string>
+    <string name="rhr_source_derived_sleep">DERIVADO (sueño P10)</string>
+    <string name="rhr_source_derived_day">DERIVADO (día P10)</string>
     <string name="trend_empty_fmt">Sin datos de %1$s — sincroniza a diario.</string>
     <string name="trend_max_fmt">Máx %1$s</string>
     <string name="trend_min_fmt">Mín %1$s</string>
@@ -438,4 +443,9 @@
     <string name="demo_mode_title">Modo demo (en memoria)</string>
     <string name="demo_mode_sub">Muestra datos ficticios para capturas; nunca escribe en la base</string>
     <string name="demo_mode_banner">DATOS DEMO — FICTICIOS</string>
+    <string name="ai_report_cat_inaccurate">Inexacto</string>
+    <string name="ai_report_cat_medical">Lenguaje médico</string>
+    <string name="ai_report_cat_format">Idioma / formato</string>
+    <string name="ai_report_cat_other">Otro</string>
+    <string name="privacy_preset_local_ollama">Ollama local</string>
 </resources>

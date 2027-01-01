@@ -2,6 +2,7 @@ package com.pulsevault.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -300,26 +301,25 @@ fun NutritionTargetsSheet(
                             fontWeight = FontWeight.SemiBold
                         )
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             SelectPill(
                                 label = lString(R.string.targets_sex_male),
                                 selected = sex == BiologicalSex.MALE,
-                                onClick = { sex = BiologicalSex.MALE },
-                                modifier = Modifier.weight(1f)
+                                onClick = { sex = BiologicalSex.MALE }
                             )
                             SelectPill(
                                 label = lString(R.string.targets_sex_female),
                                 selected = sex == BiologicalSex.FEMALE,
-                                onClick = { sex = BiologicalSex.FEMALE },
-                                modifier = Modifier.weight(1f)
+                                onClick = { sex = BiologicalSex.FEMALE }
                             )
                             SelectPill(
                                 label = lString(R.string.targets_sex_unspecified),
                                 selected = sex == BiologicalSex.UNSPECIFIED,
-                                onClick = { sex = BiologicalSex.UNSPECIFIED },
-                                modifier = Modifier.weight(1.2f)
+                                onClick = { sex = BiologicalSex.UNSPECIFIED }
                             )
                         }
                         if (sex == BiologicalSex.UNSPECIFIED) {
@@ -405,19 +405,16 @@ fun NutritionTargetsSheet(
                             fontWeight = FontWeight.SemiBold
                         )
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            SelectPill(lString(R.string.targets_activity_sedentary), activityLevel == ActivityLevel.SEDENTARY, { activityLevel = ActivityLevel.SEDENTARY }, Modifier.weight(1f))
-                            SelectPill(lString(R.string.targets_activity_light), activityLevel == ActivityLevel.LIGHT, { activityLevel = ActivityLevel.LIGHT }, Modifier.weight(1f))
-                            SelectPill(lString(R.string.targets_activity_moderate), activityLevel == ActivityLevel.MODERATE, { activityLevel = ActivityLevel.MODERATE }, Modifier.weight(1f))
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            SelectPill(lString(R.string.targets_activity_active), activityLevel == ActivityLevel.ACTIVE, { activityLevel = ActivityLevel.ACTIVE }, Modifier.weight(1f))
-                            SelectPill(lString(R.string.targets_activity_very_active), activityLevel == ActivityLevel.VERY_ACTIVE, { activityLevel = ActivityLevel.VERY_ACTIVE }, Modifier.weight(1f))
+                            SelectPill(lString(R.string.targets_activity_sedentary), activityLevel == ActivityLevel.SEDENTARY, { activityLevel = ActivityLevel.SEDENTARY })
+                            SelectPill(lString(R.string.targets_activity_light), activityLevel == ActivityLevel.LIGHT, { activityLevel = ActivityLevel.LIGHT })
+                            SelectPill(lString(R.string.targets_activity_moderate), activityLevel == ActivityLevel.MODERATE, { activityLevel = ActivityLevel.MODERATE })
+                            SelectPill(lString(R.string.targets_activity_active), activityLevel == ActivityLevel.ACTIVE, { activityLevel = ActivityLevel.ACTIVE })
+                            SelectPill(lString(R.string.targets_activity_very_active), activityLevel == ActivityLevel.VERY_ACTIVE, { activityLevel = ActivityLevel.VERY_ACTIVE })
                         }
                     }
 
@@ -430,12 +427,14 @@ fun NutritionTargetsSheet(
                             fontWeight = FontWeight.SemiBold
                         )
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            SelectPill(lString(R.string.targets_goal_lose), goal == NutritionGoal.LOSE, { goal = NutritionGoal.LOSE }, Modifier.weight(1f))
-                            SelectPill(lString(R.string.targets_goal_maintain), goal == NutritionGoal.MAINTAIN, { goal = NutritionGoal.MAINTAIN }, Modifier.weight(1f))
-                            SelectPill(lString(R.string.targets_goal_gain), goal == NutritionGoal.GAIN, { goal = NutritionGoal.GAIN }, Modifier.weight(1f))
+                            SelectPill(lString(R.string.targets_goal_lose), goal == NutritionGoal.LOSE, { goal = NutritionGoal.LOSE })
+                            SelectPill(lString(R.string.targets_goal_maintain), goal == NutritionGoal.MAINTAIN, { goal = NutritionGoal.MAINTAIN })
+                            SelectPill(lString(R.string.targets_goal_gain), goal == NutritionGoal.GAIN, { goal = NutritionGoal.GAIN })
                         }
                     }
                 }
@@ -539,7 +538,7 @@ private fun SelectPill(
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         )
     }
 }

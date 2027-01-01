@@ -2,6 +2,7 @@ package com.pulsevault.app.ui.dashboard
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,9 +44,15 @@ import com.pulsevault.app.ui.theme.TabularNumberStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class TrendWindow(val days: Int, val label: String) {
-    DAYS_7(7, "7D"),
-    DAYS_14(14, "14D")
+private enum class TrendWindow(val days: Int) {
+    DAYS_7(7),
+    DAYS_14(14)
+}
+
+@Composable
+private fun TrendWindow.localizedLabel(): String = when (this) {
+    TrendWindow.DAYS_7 -> lString(R.string.trend_window_7d)
+    TrendWindow.DAYS_14 -> lString(R.string.trend_window_14d)
 }
 
 private enum class TrendMetric(val isBar: Boolean) {
@@ -111,13 +119,13 @@ fun TrendChartSection(
                     text = lString(R.string.trend_title_fmt, windowPoints.size, selectedWindow.days),
                     style = MaterialTheme.typography.titleMedium,
                     color = palette.inkPrimary,
-                    maxLines = 1,
-                    softWrap = false
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TrendWindow.entries.forEach { window ->
                         SmallToggleChip(
-                            label = window.label,
+                            label = window.localizedLabel(),
                             selected = selectedWindow == window,
                             onClick = { selectedWindow = window }
                         )
@@ -127,7 +135,12 @@ fun TrendChartSection(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 TrendMetric.entries.forEach { metric ->
                     SmallToggleChip(
                         label = metric.localizedLabel(),

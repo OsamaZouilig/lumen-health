@@ -58,6 +58,7 @@ import com.pulsevault.app.R
 import com.pulsevault.app.core.i18n.LocalLocalizedResources
 import com.pulsevault.app.core.i18n.LocaleHelper
 import com.pulsevault.app.core.i18n.lString
+import com.pulsevault.app.core.i18n.localizedTag
 import com.pulsevault.app.data.settings.AppLanguage
 import com.pulsevault.app.domain.nutrition.NutritionTargets
 import com.pulsevault.app.domain.scoring.BaselineStatus
@@ -128,14 +129,19 @@ fun HealthScreen(
     onSendFollowUp: (String) -> Unit,
     onClearInsightSession: () -> Unit,
     onShowExplanation: (CalculationExplanation) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    applyTopStatusBarPadding: Boolean = true
 ) {
     val palette = LocalPulseVaultColors.current
     val localizedRes = LocalLocalizedResources.current
     val displayLocale = remember(appLanguage) { LocaleHelper.resolveLocale(appLanguage) }
     val trendHistory = uiState.activeTrendHistory()
     val isBusy = uiState is DashboardUiState.CheckingSdk || uiState is DashboardUiState.Loading
-    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarTop = if (applyTopStatusBarPadding) {
+        WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    } else {
+        0.dp
+    }
 
     var showInsightsSheet by remember { mutableStateOf(false) }
 
@@ -486,17 +492,18 @@ private fun HealthDayPage(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    // Heart Activity (Strain)
-                    Row(
+                    // Heart Activity (Daily Load)
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.weight(1f).padding(end = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(
+                                modifier = Modifier.weight(1f).padding(end = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
@@ -504,8 +511,9 @@ private fun HealthDayPage(
                                     text = lString(R.string.health_heart_activity),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = palette.inkPrimary,
-                                    maxLines = 1,
-                                    softWrap = false
+                                    maxLines = 2,
+                                    softWrap = true,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
                                 Icon(
                                     imageVector = Icons.Outlined.Info,
@@ -516,36 +524,37 @@ private fun HealthDayPage(
                                         .clickable(onClick = explainStrain)
                                 )
                             }
-                            Text(
-                                text = lString(R.string.health_strain_scale_fmt, strainBand),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.inkMuted,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
 
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(
-                                text = strainValue?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
-                                style = CardDisplayStyle,
-                                color = palette.accent,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.alignByBaseline()
-                            )
-                            if (strainValue != null) {
-                                Spacer(modifier = Modifier.width(4.dp))
+                            Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
-                                    text = "/ 100",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = palette.inkSecondary,
+                                    text = strainValue?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                                    style = CardDisplayStyle,
+                                    color = palette.accent,
                                     maxLines = 1,
                                     softWrap = false,
                                     modifier = Modifier.alignByBaseline()
                                 )
+                                if (strainValue != null) {
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "/ 100",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.inkSecondary,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.alignByBaseline()
+                                    )
+                                }
                             }
                         }
+                        Text(
+                            text = lString(R.string.health_strain_scale_fmt, strainBand),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.inkMuted,
+                            softWrap = true,
+                            maxLines = 2,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
 
                     HeartActivityBubbleTracks(
@@ -692,7 +701,7 @@ private fun HealthDayPage(
                         value = telemetry?.effectiveRestingHrBpm?.let {
                             String.format(Locale.US, "%.1f bpm", it)
                         } ?: "—",
-                        detail = telemetry?.restingHrSource?.tag ?: lString(R.string.health_awaiting_samples)
+                        detail = telemetry?.restingHrSource?.localizedTag() ?: lString(R.string.health_awaiting_samples)
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = palette.hairline, thickness = 0.5.dp)
                     val bp = if (telemetry?.latestSystolicMmHg != null && telemetry.latestDiastolicMmHg != null) {

@@ -104,13 +104,18 @@ fun PrivacyScreen(
     onManageAccess: () -> Unit,
     onDeleteAllData: () -> Unit,
     onNotify: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    applyTopStatusBarPadding: Boolean = true
 ) {
     val palette = LocalPulseVaultColors.current
     val context = LocalContext.current
     val localizedRes = LocalLocalizedResources.current
     val scope = rememberCoroutineScope()
-    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val statusBarTop = if (applyTopStatusBarPadding) {
+        WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    } else {
+        0.dp
+    }
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showByokConsentDialog by remember { mutableStateOf(false) }
@@ -644,43 +649,35 @@ fun PrivacyScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(lString(R.string.privacy_language), style = MaterialTheme.typography.bodyMedium, color = palette.inkPrimary)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             PillChip(
                                 label = lString(R.string.lang_system),
                                 selected = appSettings.language == AppLanguage.SYSTEM,
-                                onClick = { onUpdateLanguage(AppLanguage.SYSTEM) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateLanguage(AppLanguage.SYSTEM) }
                             )
                             PillChip(
                                 label = lString(R.string.lang_english),
                                 selected = appSettings.language == AppLanguage.EN,
-                                onClick = { onUpdateLanguage(AppLanguage.EN) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateLanguage(AppLanguage.EN) }
                             )
                             PillChip(
                                 label = lString(R.string.lang_french),
                                 selected = appSettings.language == AppLanguage.FR,
-                                onClick = { onUpdateLanguage(AppLanguage.FR) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateLanguage(AppLanguage.FR) }
                             )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
                             PillChip(
                                 label = lString(R.string.lang_spanish),
                                 selected = appSettings.language == AppLanguage.ES,
-                                onClick = { onUpdateLanguage(AppLanguage.ES) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateLanguage(AppLanguage.ES) }
                             )
                             PillChip(
                                 label = lString(R.string.lang_german),
                                 selected = appSettings.language == AppLanguage.DE,
-                                onClick = { onUpdateLanguage(AppLanguage.DE) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateLanguage(AppLanguage.DE) }
                             )
                         }
                     }
@@ -690,33 +687,34 @@ fun PrivacyScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(lString(R.string.privacy_units), style = MaterialTheme.typography.bodyMedium, color = palette.inkPrimary)
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             PillChip(
                                 label = lString(R.string.unit_metric),
                                 selected = appSettings.unitSystem == UnitSystem.METRIC,
-                                onClick = { onUpdateUnitSystem(UnitSystem.METRIC) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateUnitSystem(UnitSystem.METRIC) }
                             )
                             PillChip(
                                 label = lString(R.string.unit_imperial),
                                 selected = appSettings.unitSystem == UnitSystem.IMPERIAL,
-                                onClick = { onUpdateUnitSystem(UnitSystem.IMPERIAL) },
-                                modifier = Modifier.weight(1f)
+                                onClick = { onUpdateUnitSystem(UnitSystem.IMPERIAL) }
                             )
                         }
                     }
 
                     HorizontalDivider(color = palette.hairline)
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(lString(R.string.privacy_theme), style = MaterialTheme.typography.bodyMedium, color = palette.inkPrimary)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             AppThemeMode.entries.forEach { mode ->
                                 val label = when (mode) {
                                     AppThemeMode.LAVENDER_LIGHT -> lString(R.string.theme_lavender)
@@ -884,7 +882,12 @@ fun PrivacyScreen(
                             }
                         )
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             PresetChip("Gemini") {
                                 draftBaseUrl = ByokOpenAiProvider.GEMINI_BASE_URL
                                 draftModelName = ByokOpenAiProvider.GEMINI_DEFAULT_MODEL
@@ -894,7 +897,7 @@ fun PrivacyScreen(
                                 draftModelName = ByokOpenAiProvider.OPENROUTER_DEFAULT_MODEL
                             }
                             if (BuildConfig.ALLOW_LOOPBACK_CLEARTEXT) {
-                                PresetChip("Local Ollama") {
+                                PresetChip(lString(R.string.privacy_preset_local_ollama)) {
                                     draftBaseUrl = ByokOpenAiProvider.OLLAMA_LOOPBACK_EXAMPLE_URL
                                     draftModelName = ByokOpenAiProvider.OLLAMA_DEFAULT_MODEL
                                     draftApiKey = ""

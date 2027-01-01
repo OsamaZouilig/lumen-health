@@ -18,6 +18,7 @@ import com.pulsevault.app.model.DailyWaterSummary
 import com.pulsevault.app.model.FoodLogItem
 import java.time.Instant
 import java.time.LocalDate
+import java.util.Locale
 
 /**
  * Generates realistic synthetic wellness data strictly in memory for screenshots and demos.
@@ -35,7 +36,93 @@ object DemoBiometricData {
         val todayWater: DailyWaterSummary
     )
 
-    fun build(today: LocalDate, waterGoalMl: Int, includeSpo2AndBp: Boolean): DemoSnapshotBundle {
+    private data class LocalizedDemoStrings(
+        val breakfastName: String,
+        val breakfastServing: String,
+        val lunchName: String,
+        val lunchServing: String,
+        val snackName: String,
+        val snackServing: String,
+        val walkLabel: String,
+        val runLabel: String,
+        val sleepDurationFactor: String,
+        val sleepBaseRef: String,
+        val rhrVsBaseFactor: String,
+        val exerciseLoadFactor: String,
+        val loadUnit: String
+    )
+
+    private fun stringsFor(languageTag: String): LocalizedDemoStrings =
+        when (languageTag.lowercase(Locale.ROOT).substringBefore('-')) {
+            "fr" -> LocalizedDemoStrings(
+                breakfastName = "Flocons d'avoine et baies",
+                breakfastServing = "1 bol",
+                lunchName = "Salade méditerranéenne",
+                lunchServing = "1 assiette",
+                snackName = "Yaourt grec",
+                snackServing = "1 pot",
+                walkLabel = "Marche en plein air",
+                runLabel = "Course légère",
+                sleepDurationFactor = "Durée de sommeil",
+                sleepBaseRef = "base 7h 32m",
+                rhrVsBaseFactor = "FC repos vs base",
+                exerciseLoadFactor = "Charge d'exercice",
+                loadUnit = "charge"
+            )
+            "es" -> LocalizedDemoStrings(
+                breakfastName = "Avena y frutos rojos",
+                breakfastServing = "1 bol",
+                lunchName = "Ensalada mediterránea",
+                lunchServing = "1 plato",
+                snackName = "Yogur griego",
+                snackServing = "1 vaso",
+                walkLabel = "Caminata al aire libre",
+                runLabel = "Carrera suave",
+                sleepDurationFactor = "Duración del sueño",
+                sleepBaseRef = "base 7h 32m",
+                rhrVsBaseFactor = "FCR vs base",
+                exerciseLoadFactor = "Carga de ejercicio",
+                loadUnit = "carga"
+            )
+            "de" -> LocalizedDemoStrings(
+                breakfastName = "Haferflocken & Beeren",
+                breakfastServing = "1 Schüssel",
+                lunchName = "Mediterraner Salat",
+                lunchServing = "1 Teller",
+                snackName = "Griechischer Joghurt",
+                snackServing = "1 Becher",
+                walkLabel = "Spaziergang draußen",
+                runLabel = "Lockerer Lauf",
+                sleepDurationFactor = "Schlafdauer",
+                sleepBaseRef = "Basis 7h 32m",
+                rhrVsBaseFactor = "RHR vs. Basis",
+                exerciseLoadFactor = "Trainingslast",
+                loadUnit = "Last"
+            )
+            else -> LocalizedDemoStrings(
+                breakfastName = "Oatmeal & berries",
+                breakfastServing = "1 bowl",
+                lunchName = "Mediterranean salad",
+                lunchServing = "1 plate",
+                snackName = "Greek yogurt",
+                snackServing = "1 cup",
+                walkLabel = "Outdoor Walk",
+                runLabel = "Easy Run",
+                sleepDurationFactor = "Sleep duration",
+                sleepBaseRef = "7h 32m base",
+                rhrVsBaseFactor = "Resting HR vs base",
+                exerciseLoadFactor = "Exercise load",
+                loadUnit = "load"
+            )
+        }
+
+    fun build(
+        today: LocalDate,
+        waterGoalMl: Int,
+        includeSpo2AndBp: Boolean,
+        languageTag: String = "en"
+    ): DemoSnapshotBundle {
+        val text = stringsFor(languageTag)
         val snapshots = linkedMapOf<LocalDate, DailyTelemetryRecord>()
         val waterMap = linkedMapOf<LocalDate, DailyWaterSummary>()
         val foodMap = linkedMapOf<LocalDate, DailyFoodSummary>()
@@ -89,13 +176,13 @@ object DemoBiometricData {
                     baselineDaysAvailable = 14,
                     restingHrSource = RestingHrSource.DERIVED_SLEEP_P10,
                     sleepFactors = listOf(
-                        ScoreComponentDelta("Sleep duration", "${sleepMin / 60}h ${sleepMin % 60}m", "7h 32m base", "+18m", 88.0)
+                        ScoreComponentDelta(text.sleepDurationFactor, "${sleepMin / 60}h ${sleepMin % 60}m", text.sleepBaseRef, "+18m", 88.0)
                     ),
                     recoveryFactors = listOf(
-                        ScoreComponentDelta("Resting HR vs base", String.format("%.1f bpm", rhr), "56.4 bpm", "-1.2 bpm", 84.0)
+                        ScoreComponentDelta(text.rhrVsBaseFactor, String.format(Locale.US, "%.1f bpm", rhr), "56.4 bpm", "-1.2 bpm", 84.0)
                     ),
                     strainFactors = listOf(
-                        ScoreComponentDelta("Exercise load", "${exMin}m", "×0.6/min", "+${exMin * 0.6} load", 42.0)
+                        ScoreComponentDelta(text.exerciseLoadFactor, "${exMin}m", "×0.6/min", "+${exMin * 0.6} ${text.loadUnit}", 42.0)
                     )
                 )
             )
@@ -116,7 +203,7 @@ object DemoBiometricData {
                 stepsCount = steps,
                 exerciseMinutes = exMin,
                 exerciseSessionCount = 1,
-                latestExerciseLabel = if (idx % 2 == 0) "Outdoor Walk" else "Easy Run",
+                latestExerciseLabel = if (idx % 2 == 0) text.walkLabel else text.runLabel,
                 spo2Percentage = spo2,
                 latestSystolicMmHg = sys,
                 latestDiastolicMmHg = dia,
@@ -151,9 +238,9 @@ object DemoBiometricData {
             foodMap[d] = DailyFoodSummary(
                 date = d,
                 entries = listOf(
-                    FoodLogItem(1L, d, MealType.BREAKFAST, "Oatmeal & berries", 420, 18f, 64f, 10f, "1 bowl", 1L),
-                    FoodLogItem(2L, d, MealType.LUNCH, "Mediterranean salad", 610, 38f, 48f, 26f, "1 plate", 2L),
-                    FoodLogItem(3L, d, MealType.SNACK, "Greek yogurt", 190, 17f, 14f, 6f, "1 cup", 3L)
+                    FoodLogItem(1L, d, MealType.BREAKFAST, text.breakfastName, 420, 18f, 64f, 10f, text.breakfastServing, 1L),
+                    FoodLogItem(2L, d, MealType.LUNCH, text.lunchName, 610, 38f, 48f, 26f, text.lunchServing, 2L),
+                    FoodLogItem(3L, d, MealType.SNACK, text.snackName, 190, 17f, 14f, 6f, text.snackServing, 3L)
                 )
             )
 

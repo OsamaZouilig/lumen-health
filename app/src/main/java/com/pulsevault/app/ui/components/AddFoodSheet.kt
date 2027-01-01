@@ -2,6 +2,7 @@ package com.pulsevault.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -183,18 +185,18 @@ fun AddFoodSheet(
                     }
                 }
 
-                // Meal type selector chips
+                // Meal type selector chips (horizontally scrollable for FR/DE lengths)
                 item(key = "meal_chips") {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         MealType.entries.forEach { type ->
                             val selected = mealType == type
                             Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { mealType = type },
+                                modifier = Modifier.clickable { mealType = type },
                                 color = if (selected) palette.accentContainer else palette.cardSubtle,
                                 shape = RoundedCornerShape(50),
                                 border = BorderStroke(0.5.dp, if (selected) palette.accent else palette.hairline)
@@ -208,7 +210,7 @@ fun AddFoodSheet(
                                     maxLines = 1,
                                     softWrap = false,
                                     textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                 )
                             }
                         }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -79,8 +80,8 @@ fun SleepNeedCard(
                         text = lString(R.string.sleep_need_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = palette.inkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        softWrap = true
                     )
                     Text(
                         text = "${lString(R.string.sleep_debt_label)}: ${WellnessIntelligence.formatDurationHm(sleepNeed.sleepDebtMinutes)}",
@@ -175,15 +176,15 @@ fun WeeklyCardioPointsCard(
                         text = lString(R.string.cardio_points_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = palette.inkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        softWrap = true
                     )
                     Text(
                         text = lString(R.string.cardio_points_active_days, result.activeDaysCount),
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.inkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        softWrap = true
                     )
                 }
                 Row(
@@ -304,8 +305,8 @@ fun BehaviorJournalCard(
                         text = lString(R.string.journal_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = palette.inkPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2,
+                        softWrap = true
                     )
                     Text(
                         text = lString(R.string.journal_count_fmt, journal.completedHabits.size, habits.size),
@@ -347,7 +348,9 @@ fun BehaviorJournalCard(
                                     )
                                 ) {
                                     Box(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                        modifier = Modifier
+                                            .defaultMinSize(minHeight = 40.dp)
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
                                         contentAlignment = Alignment.CenterStart
                                     ) {
                                         Text(
@@ -356,9 +359,8 @@ fun BehaviorJournalCard(
                                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
                                             ),
                                             color = if (active) palette.accent else palette.inkSecondary,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            overflow = TextOverflow.Ellipsis
+                                            maxLines = 2,
+                                            softWrap = true
                                         )
                                     }
                                 }

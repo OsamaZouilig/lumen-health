@@ -611,6 +611,9 @@ class DashboardViewModel(
         val updated = _appSettings.value.copy(language = language)
         appSettingsStore.save(updated)
         _appSettings.value = updated
+        if (_isDemoMode.value) {
+            applyDemoBundle()
+        }
         onWidgetsNeedRefresh?.invoke()
     }
 
@@ -686,6 +689,36 @@ class DashboardViewModel(
         count
     }
 
+    private fun applyDemoBundle() {
+        val today = LocalDate.now(clock)
+        val bundle = com.pulsevault.app.data.DemoBiometricData.build(
+            today = today,
+            waterGoalMl = _appSettings.value.dailyWaterGoalMl,
+            includeSpo2AndBp = includeSpo2AndBp,
+            languageTag = effectiveLanguageTag()
+        )
+        _isDemoMode.value = true
+        _uiState.value = DashboardUiState.Ready(
+            telemetry = bundle.todayTelemetry,
+            trendHistory = bundle.trendHistory,
+            grantedPermissions = requiredPermissions,
+            lastSyncTimestamp = bundle.todayTelemetry.lastSyncedInstant,
+            settingsFallbackRequired = false,
+            isFromCache = true
+        )
+        _dayHistoryState.value = DayHistoryState(
+            today = today,
+            selectedDate = _dayHistoryState.value.selectedDate.takeIf { it in bundle.snapshotsByDate } ?: today,
+            availableDates = buildAvailableDates(today, bundle.snapshotsByDate.keys),
+            datesWithData = bundle.snapshotsByDate.keys,
+            snapshotsByDate = bundle.snapshotsByDate,
+            waterByDate = bundle.waterByDate,
+            foodByDate = bundle.foodByDate,
+            journalByDate = bundle.journalByDate
+        )
+        _waterSummary.value = bundle.todayWater
+    }
+
     /**
      * Switches between real persisted encrypted data and synthetic in-memory demo data.
      * Demo Mode NEVER writes to Room, SQLCipher, or SharedPreferences.
@@ -697,32 +730,7 @@ class DashboardViewModel(
             savedRealDayHistory = _dayHistoryState.value
             savedRealWaterSummary = _waterSummary.value
             savedRealAiUiState = _aiUiState.value
-            val today = LocalDate.now(clock)
-            val bundle = com.pulsevault.app.data.DemoBiometricData.build(
-                today = today,
-                waterGoalMl = _appSettings.value.dailyWaterGoalMl,
-                includeSpo2AndBp = includeSpo2AndBp
-            )
-            _isDemoMode.value = true
-            _uiState.value = DashboardUiState.Ready(
-                telemetry = bundle.todayTelemetry,
-                trendHistory = bundle.trendHistory,
-                grantedPermissions = requiredPermissions,
-                lastSyncTimestamp = bundle.todayTelemetry.lastSyncedInstant,
-                settingsFallbackRequired = false,
-                isFromCache = true
-            )
-            _dayHistoryState.value = DayHistoryState(
-                today = today,
-                selectedDate = today,
-                availableDates = buildAvailableDates(today, bundle.snapshotsByDate.keys),
-                datesWithData = bundle.snapshotsByDate.keys,
-                snapshotsByDate = bundle.snapshotsByDate,
-                waterByDate = bundle.waterByDate,
-                foodByDate = bundle.foodByDate,
-                journalByDate = bundle.journalByDate
-            )
-            _waterSummary.value = bundle.todayWater
+            applyDemoBundle()
         } else {
             _isDemoMode.value = false
             savedRealUiState?.let { _uiState.value = it }

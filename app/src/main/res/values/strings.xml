@@ -142,7 +142,12 @@
     <string name="trend_metric_rhr">RHR</string>
     <string name="trend_metric_sleep">Sleep</string>
     <string name="trend_metric_steps">Steps</string>
-    <string name="trend_metric_strain">Daily Load</string>
+    <string name="trend_metric_strain">Load</string>
+    <string name="trend_window_7d">7D</string>
+    <string name="trend_window_14d">14D</string>
+    <string name="rhr_source_reported">REPORTED</string>
+    <string name="rhr_source_derived_sleep">DERIVED (sleep P10)</string>
+    <string name="rhr_source_derived_day">DERIVED (day P10)</string>
     <string name="trend_empty_fmt">No stored %1$s data yet — sync daily.</string>
     <string name="trend_max_fmt">Max %1$s</string>
     <string name="trend_min_fmt">Min %1$s</string>
@@ -439,4 +444,9 @@
     <string name="demo_mode_title">Demo mode (in-memory)</string>
     <string name="demo_mode_sub">Shows synthetic data for screenshots; never writes to your database</string>
     <string name="demo_mode_banner">DEMO DATA — NOT REAL</string>
+    <string name="ai_report_cat_inaccurate">Inaccurate</string>
+    <string name="ai_report_cat_medical">Medical phrasing</string>
+    <string name="ai_report_cat_format">Language / format</string>
+    <string name="ai_report_cat_other">Other</string>
+    <string name="privacy_preset_local_ollama">Local Ollama</string>
 </resources>

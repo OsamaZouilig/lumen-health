@@ -81,7 +81,7 @@ class RuleBasedInsightProvider : HealthInsightProvider {
         context.strainScore?.let { strain ->
             val stepsText = context.stepsCount?.let { "$it steps" } ?: "steps n/a"
             val exText = context.exerciseMinutes?.let { "${it}m exercise" } ?: "exercise n/a"
-            lines += String.format(Locale.US, "Strain %.1f/21 (%s, %s).", strain, stepsText, exText)
+            lines += String.format(Locale.US, "Daily Load %.1f/100 (%s, %s).", strain, stepsText, exText)
         }
         return lines.joinToString("\n")
     }
@@ -126,7 +126,7 @@ class RuleBasedInsightProvider : HealthInsightProvider {
         context.strainScore?.let { strain ->
             val stepsText = context.stepsCount?.let { "$it pas" } ?: "pas n/d"
             val exText = context.exerciseMinutes?.let { "${it} min d'exercice" } ?: "exercice n/d"
-            lines += String.format(Locale.US, "Charge %.1f/21 (%s, %s).", strain, stepsText, exText)
+            lines += String.format(Locale.US, "Charge quotidienne %.1f/100 (%s, %s).", strain, stepsText, exText)
         }
         return lines.joinToString("\n")
     }
@@ -171,7 +171,7 @@ class RuleBasedInsightProvider : HealthInsightProvider {
         context.strainScore?.let { strain ->
             val stepsText = context.stepsCount?.let { "$it pasos" } ?: "pasos n/d"
             val exText = context.exerciseMinutes?.let { "${it} min ejercicio" } ?: "ejercicio n/d"
-            lines += String.format(Locale.US, "Carga %.1f/21 (%s, %s).", strain, stepsText, exText)
+            lines += String.format(Locale.US, "Carga diaria %.1f/100 (%s, %s).", strain, stepsText, exText)
         }
         return lines.joinToString("\n")
     }
@@ -216,7 +216,7 @@ class RuleBasedInsightProvider : HealthInsightProvider {
         context.strainScore?.let { strain ->
             val stepsText = context.stepsCount?.let { "$it Schritte" } ?: "Schritte n. v."
             val exText = context.exerciseMinutes?.let { "${it} Min. Training" } ?: "Training n. v."
-            lines += String.format(Locale.US, "Belastung %.1f/21 (%s, %s).", strain, stepsText, exText)
+            lines += String.format(Locale.US, "Tagesbelastung %.1f/100 (%s, %s).", strain, stepsText, exText)
         }
         return lines.joinToString("\n")
     }

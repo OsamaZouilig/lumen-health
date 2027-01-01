@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
+![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -34,7 +34,7 @@
 - **Cero telemetría y exclusión de copias de seguridad:** Sin servidores del desarrollador, cuentas, analíticas, Crashlytics ni SDKs publicitarios. `android:allowBackup="false"`, `backup_rules.xml` y `data_extraction_rules.xml` excluyen `root`, `file`, `database` y `sharedpref` de copias en la nube y transferencias entre dispositivos (Android 12+).
 - **Seguridad del dispositivo:** **Bloqueo biométrico / credencial del dispositivo** opcional, **bloqueo de capturas (`FLAG_SECURE`)**, registros de fallos locales depurados (`filesDir/crashes/`) y confirmación local **18+** sin recopilación de identidad al iniciar.
 - **Unidades Métrico (SI) / Imperial (US):** Cambio instantáneo (`ml`/`fl oz`, `kg`/`lbs`, `cm`/`ft & in`, `km`/`mi`, `°C`/`°F`) manteniendo almacenamiento estrictamente en SI dentro de Room.
-- **FC en reposo derivada (P10) y referencias de 14 días:** Calcula la FC en reposo usando el percentil 10 inferior de muestras válidas durante el sueño (≥20 muestras) cuando no hay valor reportado. Incluye calibración inicial (`Calibrando X/3`), hojas transparentes «¿Cómo se calcula?» y una fórmula de **Carga (0–21)** invariante a la frecuencia de muestreo.
+- **FC en reposo derivada (P10) y referencias de 14 días:** Calcula la FC en reposo usando el percentil 10 inferior de muestras válidas durante el sueño (≥20 muestras) cuando no hay valor reportado. Incluye calibración inicial (`Calibrando X/3`), hojas transparentes «¿Cómo se calcula?» y una fórmula de **Carga diaria (0–100)** invariante a la frecuencia de muestreo.
 - **Inteligencia de bienestar:** **Sueño recomendado / Deuda** dinámico, **Puntos cardio sem.** (ventana móvil de 7 días) y **Diario de hábitos** cifrado.
 - **Hidratación y Nutrición:** Registro local de agua y comidas con calculadora determinista **Mifflin-St Jeor (TMB/TDEE y macros)** con límites de seguridad no clínicos (`max(TMB, 1.200 / 1.500 kcal)` y déficit máximo del 25 %) y opción **Ocultar objetivos de calorías y peso**.
 - **Widgets de Jetpack Glance:** Tres widgets con estética Lavanda (**Recuperación**, **Agua rápida** y **Resumen diario**) con privacidad ante bloqueo de app, textos localizados, vistas previas XML e imágenes estáticas para el launcher.
@@ -88,7 +88,7 @@ La firma release lee credenciales desde un archivo `keystore.properties` no vers
 - [LICENSE](LICENSE) — Licencia MIT (solo código fuente)
 - [NOTICE](NOTICE) — Avisos de terceros (SQLCipher BSD-3, OpenSSL, SQLite, Apache-2.0) y aviso de marca
 - [DISCLAIMER.md](DISCLAIMER.md) — Descargos de bienestar no médico (EN / FR, *Loi Toubon*) y cláusula europea de salvaguardia civil
-- [PRIVACY.md](PRIVACY.md) — Política de privacidad local, compromiso Limited Use de Health Connect y avisos BYOK (EN / FR)
+- [PRIVACY.md](PRIVACY.md) — Política de privacidad local, compromiso Limited Use de Health Connect y avisos BYOK (EN / FR) · HTML estático: [docs/privacy.html](docs/privacy.html)
 - [SECURITY.md](SECURITY.md) — Modelo de amenazas, versiones soportadas, reporte privado de vulnerabilidades y aviso CRA
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Guía de contribución, convenciones y envíos prohibidos
 

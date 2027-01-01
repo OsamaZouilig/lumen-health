@@ -1,4 +1,4 @@
-# Privacy Policy / Politique de confidentialité — Lumen Health (`1.3.4`)
+# Privacy Policy / Politique de confidentialité — Lumen Health (`1.4.0`)
 
 ## English
 
@@ -27,9 +27,10 @@ Lumen Health requests granular **read-only** access to Health Connect (`HeartRat
 ### Home-Screen Widgets & Lock Privacy
 When **App Lock (Biometric / Device Credential)** is enabled, Glance home-screen widgets default to a neutral locked placeholder and disable quick-add actions unless you explicitly enable **Allow widgets while locked** in Privacy settings.
 
-### SAF Export Responsibility & One-Tap Local Wipe
-- **Export (JSON / CSV):** You can export your local history using Android Storage Access Framework (`Privacy → Export JSON / Export CSV`). Once exported outside the app, those files are **no longer encrypted by SQLCipher** and protecting or deleting them is your responsibility.
-- **Delete All Local Data:** Tap **Delete all local data & API keys** in Privacy settings to permanently wipe all Room tables (snapshots, scores, water, food, behavior journal) and Keystore-encrypted AI settings/API keys. Health Connect records remain untouched.
+### SAF Export Responsibility, Encrypted ZIP Backup & One-Tap Local Wipe
+- **Encrypted ZIP Backup (Recommended):** Export and restore standard password-protected WinZip **AES-256** `.zip` archives via Android Storage Access Framework (`Privacy → Encrypted ZIP / Restore ZIP`). Your password is never stored and cannot be recovered.
+- **Unencrypted Export (JSON / CSV):** Protected by an explicit warning dialog. Once exported outside the app, plain JSON and CSV files are **no longer encrypted by SQLCipher** and protecting or deleting them is your responsibility.
+- **Delete All Local Data:** Tap **Delete all local data & API keys** in Privacy settings to permanently wipe Room tables, close/delete the SQLCipher DB file, remove Keystore keys (`pulsevault_sqlcipher_kek`, `pulsevault_ai_config_kek`), preferences, and local crash reports. Health Connect records remain untouched.
 
 ---
 

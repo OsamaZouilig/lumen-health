@@ -71,6 +71,7 @@ Components include:
 - androidx.glance:glance-appwidget
 - androidx.health.connect:connect-client
 - org.jetbrains.kotlinx:kotlinx-coroutines-*
+- net.lingala.zip4j:zip4j (AES-256 encrypted ZIP backup/restore)
 
 ------------------------------------------------------------------------
 5. Trademark Notice

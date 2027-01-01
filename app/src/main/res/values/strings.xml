@@ -106,9 +106,9 @@
     <string name="cd_sync_wearable">Sync wearable data</string>
     <string name="health_heart_activity">Heart Activity</string>
     <string name="cd_explain_heart_activity">How heart activity is calculated</string>
-    <string name="explain_strain_title">Heart Activity (Strain)</string>
-    <string name="explain_strain_formula">Combines elevated heart-rate reserve minutes, exercise duration, and daily steps on a 0–21 logarithmic scale.</string>
-    <string name="health_strain_scale_fmt">0–21 daily load · %1$s</string>
+    <string name="explain_strain_title">Daily Load</string>
+    <string name="explain_strain_formula">Combines elevated heart-rate reserve minutes, exercise duration, and daily steps on a 0–100 logarithmic scale.</string>
+    <string name="health_strain_scale_fmt">Daily Load 0–100 · %1$s</string>
     <string name="health_strain_awaiting">Awaiting data</string>
     <string name="health_strain_light">Light</string>
     <string name="health_strain_moderate">Moderate</string>
@@ -120,7 +120,7 @@
     <string name="health_body_activity">Body Activity</string>
     <string name="cd_explain_body_activity">How body activity rings are calculated</string>
     <string name="explain_rings_title">Body Activity Rings</string>
-    <string name="explain_rings_formula">Cardio tracks Strain / 21. Strength tracks logged exercise minutes toward a 60m daily target. Flexibility tracks Sleep Score (0–100%).</string>
+    <string name="explain_rings_formula">Cardio tracks Daily Load (0–100). Strength tracks logged exercise minutes toward a 60m daily target. Flexibility tracks Sleep Score (0–100%).</string>
     <string name="health_ring_cardio">Cardio</string>
     <string name="health_ring_strength">Strength</string>
     <string name="health_ring_flexibility">Flexibility</string>
@@ -142,7 +142,7 @@
     <string name="trend_metric_rhr">RHR</string>
     <string name="trend_metric_sleep">Sleep</string>
     <string name="trend_metric_steps">Steps</string>
-    <string name="trend_metric_strain">Strain</string>
+    <string name="trend_metric_strain">Daily Load</string>
     <string name="trend_empty_fmt">No stored %1$s data yet — sync daily.</string>
     <string name="trend_max_fmt">Max %1$s</string>
     <string name="trend_min_fmt">Min %1$s</string>
@@ -359,7 +359,7 @@
     <string name="sleep_need_title">Sleep Need</string>
     <string name="sleep_debt_label">Sleep Debt</string>
     <string name="sleep_need_base">Base need</string>
-    <string name="sleep_need_strain">Strain load</string>
+    <string name="sleep_need_strain">Daily Load</string>
     <string name="sleep_need_debt">Accrued debt (7d)</string>
     <string name="sleep_need_nap">Nap credit</string>
     <string name="cardio_points_title">Weekly Cardio Points</string>
@@ -380,7 +380,7 @@
     <string name="widget_daily_label">Lumen Daily Summary</string>
     <string name="widget_recovery_desc">Daily recovery score, resting heart rate, and sleep need</string>
     <string name="widget_water_desc">Today\'s hydration progress with one-tap quick-add</string>
-    <string name="widget_daily_desc">Daily steps, calories vs target, and strain load</string>
+    <string name="widget_daily_desc">Daily steps, calories vs target, and daily load</string>
     <string name="widget_calibrating_fmt">Calibrating (%1$d/3)</string>
     <string name="widget_ready">Ready</string>
     <string name="widget_calories_label">Calories</string>
@@ -388,7 +388,7 @@
     <string name="widget_locked_message">Locked — tap to open</string>
     <string name="widget_sleep_need_short">Need %1$s</string>
     <string name="widget_sleep_debt_short">Debt %1$s</string>
-    <string name="widget_strain_short">Strain %1$s</string>
+    <string name="widget_strain_short">Load %1$s</string>
 
     <!-- Compliance, EU AI Act Art. 50, 18+ Attestation & Licenses -->
     <string name="ai_act_banner">AI Assistant (Automated — Not a Human or Clinician)</string>
@@ -406,4 +406,37 @@
     <string name="privacy_about_version_fmt">Lumen Health %1$s · MIT License</string>
     <string name="privacy_open_source_licenses">Open Source Licenses</string>
     <string name="licenses_sheet_title">Open Source Licenses &amp; Notices</string>
+    <!-- 1.4.0 AI Reporting, Encrypted ZIP Backup & Demo Mode -->
+    <string name="ai_report_response">Report response</string>
+    <string name="ai_report_dialog_title">Report AI response</string>
+    <string name="ai_report_dialog_note">Preview below is sanitized locally (no health metrics, no API keys, no personal free text). Nothing is sent automatically.</string>
+    <string name="ai_report_copy">Copy</string>
+    <string name="ai_report_copied">Copied</string>
+    <string name="ai_report_github">GitHub issue</string>
+    <string name="ai_report_email">Email</string>
+    <string name="backup_zip_button">Encrypted ZIP</string>
+    <string name="restore_zip_button">Restore ZIP</string>
+    <string name="backup_zip_dialog_title">Create AES-256 ZIP backup</string>
+    <string name="backup_zip_dialog_body">Choose a strong password (min 8 characters). This password is never stored and cannot be recovered.</string>
+    <string name="backup_password_label">Password</string>
+    <string name="backup_password_confirm_label">Confirm password</string>
+    <string name="backup_password_short_error">Use at least 8 characters.</string>
+    <string name="backup_password_mismatch_error">Passwords do not match.</string>
+    <string name="backup_zip_continue">Choose file</string>
+    <string name="snack_backup_zip_ok">Encrypted ZIP backup saved.</string>
+    <string name="restore_zip_dialog_title">Restore encrypted ZIP</string>
+    <string name="restore_zip_dialog_body">Enter the password used when this backup was created.</string>
+    <string name="restore_zip_unlock">Unlock</string>
+    <string name="restore_wrong_password">Incorrect password or invalid archive.</string>
+    <string name="restore_confirm_title">Confirm restore</string>
+    <string name="restore_confirm_body_fmt">Archive contains %1$d days, %2$d water entries, and %3$d food logs. Replace wipes existing local data first; Merge keeps existing records.</string>
+    <string name="restore_replace_action">Replace existing data</string>
+    <string name="restore_merge_action">Merge with existing</string>
+    <string name="snack_restore_ok">Backup restored locally.</string>
+    <string name="export_plain_warning_title">Unencrypted export</string>
+    <string name="export_plain_warning_body">JSON and CSV files are NOT encrypted once saved outside Lumen Health. For sensitive data, use Encrypted ZIP backup instead.</string>
+    <string name="export_plain_continue">Export anyway</string>
+    <string name="demo_mode_title">Demo mode (in-memory)</string>
+    <string name="demo_mode_sub">Shows synthetic data for screenshots; never writes to your database</string>
+    <string name="demo_mode_banner">DEMO DATA — NOT REAL</string>
 </resources>

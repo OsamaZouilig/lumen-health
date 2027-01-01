@@ -55,7 +55,7 @@ class ScoreEngineTest {
         assertNull(result.recoveryScore)
         assertEquals(100, result.sleepScore)
         assertNotNull(result.strainScore)
-        assertTrue(result.strainScore!! in 0.0..21.0)
+        assertTrue(result.strainScore!! in 0.0..100.0)
         assertTrue(result.explanation.recoveryFactors.first().deltaText.contains("Calibrating (1/3)"))
     }
 
@@ -134,8 +134,8 @@ class ScoreEngineTest {
         assertNotNull(result.recoveryScore)
         assertTrue(result.recoveryScore!! in 0..100)
         assertNotNull(result.strainScore)
-        assertTrue(result.strainScore!! in 0.0..21.0)
-        assertEquals(21.0, result.strainScore!!, 0.001)
+        assertTrue(result.strainScore!! in 0.0..100.0)
+        assertEquals(100.0, result.strainScore!!, 0.001)
     }
 
     @Test
@@ -164,8 +164,8 @@ class ScoreEngineTest {
 
         assertNotNull(result.strainScore)
         assertTrue(
-            "Expected low daily strain in 3.0..6.5, got ${result.strainScore}",
-            result.strainScore!! in 3.0..6.5
+            "Expected low daily load in 14.0..32.0, got ${result.strainScore}",
+            result.strainScore!! in 14.0..32.0
         )
     }
 
@@ -207,8 +207,8 @@ class ScoreEngineTest {
 
         assertNotNull(result.strainScore)
         assertTrue(
-            "Expected heavy workout strain in 14.0..19.5, got ${result.strainScore}",
-            result.strainScore!! in 14.0..19.5
+            "Expected heavy workout daily load in 65.0..94.0, got ${result.strainScore}",
+            result.strainScore!! in 65.0..94.0
         )
     }
 }

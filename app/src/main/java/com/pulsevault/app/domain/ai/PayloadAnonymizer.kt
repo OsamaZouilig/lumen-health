@@ -21,7 +21,7 @@ object PayloadAnonymizer {
                 add("Sleep | ${delta.factor}: ${delta.actualValue} (${delta.deltaText})")
             }
             explanation?.strainFactors?.forEach { delta ->
-                add("Strain | ${delta.factor}: ${delta.actualValue} (${delta.deltaText})")
+                add("Daily Load | ${delta.factor}: ${delta.actualValue} (${delta.deltaText})")
             }
         }
 
@@ -60,7 +60,7 @@ object PayloadAnonymizer {
         val fields = listOf(
             "recovery_score" to (payload.recoveryScore?.toString() ?: "null"),
             "sleep_score" to (payload.sleepScore?.toString() ?: "null"),
-            "strain_score" to formatDouble(payload.strainScore),
+            "daily_load_score" to formatDouble(payload.strainScore),
             "derived_resting_hr_bpm" to formatDouble(payload.derivedRestingHrBpm),
             "reported_resting_hr_bpm" to formatDouble(payload.reportedRestingHrBpm),
             "baseline_resting_hr_bpm" to formatDouble(payload.baselineRestingHrBpm),

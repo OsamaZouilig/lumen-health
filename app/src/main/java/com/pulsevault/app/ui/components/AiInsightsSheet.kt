@@ -1,6 +1,12 @@
 package com.pulsevault.app.ui.components
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,11 +24,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -41,14 +50,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pulsevault.app.BuildConfig
 import com.pulsevault.app.R
 import com.pulsevault.app.core.i18n.lString
 import com.pulsevault.app.domain.ai.AiBackendMode
+import com.pulsevault.app.domain.ai.AiReportCategory
+import com.pulsevault.app.domain.ai.AiResponseReportBuilder
 import com.pulsevault.app.domain.ai.InsightChatMessage
 import com.pulsevault.app.domain.ai.InsightModeBadge
 import com.pulsevault.app.ui.theme.LocalPulseVaultColors
@@ -65,9 +80,13 @@ fun AiInsightsSheet(
     onDismiss: () -> Unit
 ) {
     val palette = LocalPulseVaultColors.current
+    val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val listState = rememberLazyListState()
     var draftReply by remember { mutableStateOf("") }
+    var reportingMessage by remember { mutableStateOf<String?>(null) }
+    var reportCategory by remember { mutableStateOf(AiReportCategory.INACCURATE) }
+    var reportCopied by remember { mutableStateOf(false) }
 
     val isOfflineMode = aiUiState.config.backendMode == AiBackendMode.OFFLINE_RULE_BASED
     val isByokOptedIn = aiUiState.config.backendMode == AiBackendMode.BYOK_OPENAI &&
@@ -229,6 +248,23 @@ fun AiInsightsSheet(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = palette.inkPrimary
                                         )
+                                        if (!isUser) {
+                                            TextButton(
+                                                onClick = {
+                                                    reportCopied = false
+                                                    reportCategory = AiReportCategory.INACCURATE
+                                                    reportingMessage = msg.content
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp),
+                                                modifier = Modifier.height(28.dp)
+                                            ) {
+                                                Text(
+                                                    text = lString(R.string.ai_report_response),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = palette.inkMuted
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -236,11 +272,27 @@ fun AiInsightsSheet(
                     }
                     aiUiState.insightText != null -> {
                         item {
-                            Text(
-                                text = aiUiState.insightText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = palette.inkPrimary
-                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = aiUiState.insightText,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = palette.inkPrimary
+                                )
+                                TextButton(
+                                    onClick = {
+                                        reportCopied = false
+                                        reportCategory = AiReportCategory.INACCURATE
+                                        reportingMessage = aiUiState.insightText
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = lString(R.string.ai_report_response),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = palette.inkMuted
+                                    )
+                                }
+                            }
                         }
                     }
                     else -> {
@@ -422,5 +474,115 @@ fun AiInsightsSheet(
                 )
             }
         }
+    }
+
+    val messageToReport = reportingMessage
+    if (messageToReport != null) {
+        val previewText = remember(messageToReport, reportCategory, badgeLabel) {
+            AiResponseReportBuilder.buildSanitizedReport(
+                appVersion = BuildConfig.VERSION_NAME,
+                modeLabel = badgeLabel,
+                category = reportCategory,
+                assistantResponse = messageToReport
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { reportingMessage = null },
+            containerColor = palette.cardSurface,
+            shape = RoundedCornerShape(24.dp),
+            title = {
+                Text(
+                    text = lString(R.string.ai_report_dialog_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.inkPrimary
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = lString(R.string.ai_report_dialog_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkSecondary
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AiReportCategory.entries.forEach { cat ->
+                            FilterChip(
+                                selected = reportCategory == cat,
+                                onClick = { reportCategory = cat },
+                                label = { Text(cat.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                            )
+                        }
+                    }
+                    Surface(
+                        color = palette.cardSubtle,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(0.5.dp, palette.hairline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = previewText,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp,
+                            color = palette.inkPrimary,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                val uri = Uri.parse(
+                                    "https://github.com/OsamaZouilig/lumen-health/issues/new" +
+                                        "?title=" + Uri.encode("AI response report: ${reportCategory.label}") +
+                                        "&body=" + Uri.encode(previewText)
+                                )
+                                runCatching {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                                }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(lString(R.string.ai_report_github), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+                                    putExtra(Intent.EXTRA_SUBJECT, "Lumen Health AI response report")
+                                    putExtra(Intent.EXTRA_TEXT, previewText)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                runCatching { context.startActivity(mail) }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(lString(R.string.ai_report_email), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        cm?.setPrimaryClip(ClipData.newPlainText("Lumen Health AI Report", previewText))
+                        reportCopied = true
+                    }
+                ) {
+                    Text(
+                        text = if (reportCopied) lString(R.string.ai_report_copied) else lString(R.string.ai_report_copy),
+                        color = palette.accent,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { reportingMessage = null }) {
+                    Text(lString(R.string.common_cancel), color = palette.inkSecondary)
+                }
+            }
+        )
     }
 }

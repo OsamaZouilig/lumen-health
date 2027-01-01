@@ -45,7 +45,7 @@ class DailySummaryWidget : GlanceAppWidget() {
                     .clickable(actionStartActivity<MainActivity>())
                     .padding(14.dp)
             ) {
-                val strainText = data.strainScore?.let { String.format(Locale.US, "%.1f/21", it) } ?: "—"
+                val strainText = data.strainScore?.let { String.format(Locale.US, "%.1f/100", it) } ?: "—"
 
                 // Header row: localized title + strain pill
                 Row(

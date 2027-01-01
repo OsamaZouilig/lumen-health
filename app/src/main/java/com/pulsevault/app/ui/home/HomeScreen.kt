@@ -588,13 +588,15 @@ private fun HomeDayPage(
                     .height(144.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                SpO2CompactCard(
-                    telemetry = telemetry,
-                    isGranted = grantedByMetric[BiometricMetric.SPO2] == true,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                )
+                if (com.pulsevault.app.BuildConfig.INCLUDE_SPO2_AND_BP) {
+                    SpO2CompactCard(
+                        telemetry = telemetry,
+                        isGranted = grantedByMetric[BiometricMetric.SPO2] == true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                    )
+                }
                 DailyScoreCompactCard(
                     telemetry = telemetry,
                     onExplain = explainDailyScore,

@@ -29,6 +29,9 @@
 -keep class androidx.activity.result.** { *; }
 -keep class androidx.health.connect.client.PermissionController { *; }
 
+# Zip4j (AES-256 encrypted ZIP backup/restore)
+-dontwarn net.lingala.zip4j.**
+
 # Domain models & data-minimized AI payloads (safe under shrinking)
 -keep class com.pulsevault.app.model.** { *; }
 -keep class com.pulsevault.app.domain.ai.AnonymizedBiometricPayload { *; }

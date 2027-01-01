@@ -58,7 +58,7 @@ class LocalDataExporterTest {
         assertTrue(json.contains("\"derived_resting_hr_bpm\": 58.2"))
         assertTrue(json.contains("\"water_intake_ml\": 1000"))
         assertTrue(json.contains("\"recovery_score\": 81"))
-        assertTrue(json.contains("\"strain_score\": 6.4"))
+        assertTrue(json.contains("\"daily_load_score\": 6.4"))
         assertTrue(json.contains("\"water_entries\""))
     }
 

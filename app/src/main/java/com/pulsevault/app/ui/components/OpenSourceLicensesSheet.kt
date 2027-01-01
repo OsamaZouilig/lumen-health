@@ -143,4 +143,4 @@ The authors disclaim copyright to the SQLite source code. In place of a legal no
 private const val APACHE2_NOTICE = """Licensed under the Apache License, Version 2.0 (the "License"); you may not use these libraries except in compliance with the License. You may obtain a copy of the License at:
 http://www.apache.org/licenses/LICENSE-2.0
 
-Components include: AndroidX Core, Lifecycle, Activity Compose, Jetpack Compose UI/Material3, Room, SQLite KTX, Biometric, Glance AppWidget, Health Connect Client, and Kotlinx Coroutines."""
+Components include: AndroidX Core, Lifecycle, Activity Compose, Jetpack Compose UI/Material3, Room, SQLite KTX, Biometric, Glance AppWidget, Health Connect Client, Kotlinx Coroutines, and Zip4j (net.lingala.zip4j:zip4j)."""

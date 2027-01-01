@@ -82,7 +82,8 @@ class DashboardViewModel(
     private val appSettingsStore: AppSettingsStore = InMemoryAppSettingsStore(),
     private val onWidgetsNeedRefresh: (() -> Unit)? = null,
     private val onFullLocalWipe: (() -> Unit)? = null,
-    private val allowLoopbackCleartext: Boolean = true
+    private val allowLoopbackCleartext: Boolean = true,
+    private val includeSpo2AndBp: Boolean = true
 ) : ViewModel() {
 
     val requiredPermissions: Set<String> = repository.requiredPermissions()
@@ -157,6 +158,14 @@ class DashboardViewModel(
 
     private var permissionPromptDismissCount: Int = 0
     private var lastKnownGranted: Set<String> = emptySet()
+
+    private val _isDemoMode = MutableStateFlow(false)
+    val isDemoMode: StateFlow<Boolean> = _isDemoMode.asStateFlow()
+
+    private var savedRealUiState: DashboardUiState? = null
+    private var savedRealDayHistory: DayHistoryState? = null
+    private var savedRealWaterSummary: DailyWaterSummary? = null
+    private var savedRealAiUiState: AiUiState? = null
 
     init {
         loadInitialState()
@@ -240,6 +249,7 @@ class DashboardViewModel(
     }
 
     fun syncNow() {
+        if (_isDemoMode.value) return
         val currentState = _uiState.value
         val previousLastSync = currentState.lastSyncInstant()
         val cachedTelemetry = currentState.activeTelemetry()
@@ -439,6 +449,7 @@ class DashboardViewModel(
     }
 
     fun deleteAllLocalData() {
+        if (_isDemoMode.value) return
         viewModelScope.launch {
             repository.deleteAllLocalData()
             aiConfigStore.clear()
@@ -484,6 +495,7 @@ class DashboardViewModel(
     }
 
     fun logWater(amountMl: Int, date: LocalDate = _dayHistoryState.value.selectedDate) {
+        if (_isDemoMode.value) return
         viewModelScope.launch {
             val goal = _appSettings.value.dailyWaterGoalMl
             val updated = repository.logWater(date, amountMl, goal)
@@ -533,7 +545,7 @@ class DashboardViewModel(
         fatG: Float = 0f,
         servingLabel: String? = null
     ) {
-        if (name.isBlank()) return
+        if (_isDemoMode.value || name.isBlank()) return
         viewModelScope.launch {
             val summary = repository.logFood(
                 date = date,
@@ -571,6 +583,7 @@ class DashboardViewModel(
     }
 
     fun toggleJournalHabit(date: LocalDate = _dayHistoryState.value.selectedDate, habit: JournalHabit) {
+        if (_isDemoMode.value) return
         viewModelScope.launch {
             val updated = repository.toggleJournalHabit(date, habit)
             _dayHistoryState.update { state ->
@@ -647,6 +660,81 @@ class DashboardViewModel(
     suspend fun exportLocalDataJson(): String = repository.exportAllAsJson()
 
     suspend fun exportLocalDataCsv(): String = repository.exportAllAsCsv()
+
+    suspend fun exportBackupBundle(): com.pulsevault.app.data.local.BackupBundle =
+        repository.exportBackupBundle()
+
+    suspend fun restoreBackupBundle(
+        bundle: com.pulsevault.app.data.local.BackupBundle,
+        replaceExisting: Boolean
+    ): Result<Int> = runCatching {
+        val count = repository.restoreBackupBundle(bundle, replaceExisting)
+        val today = LocalDate.now(clock)
+        val storedNutrition = repository.loadNutritionProfile()
+        _appSettings.update { it.copy(nutritionProfile = storedNutrition) }
+        val cached = repository.loadPersistedDashboard(today)
+        refreshHistoryFromStore(today = today, keepSelectedDate = false)
+        _uiState.value = DashboardUiState.Ready(
+            telemetry = cached.telemetry,
+            trendHistory = cached.trendHistory,
+            grantedPermissions = lastKnownGranted,
+            lastSyncTimestamp = cached.telemetry?.lastSyncedInstant,
+            settingsFallbackRequired = permissionPromptDismissCount >= MAX_PROMPT_DISMISSALS,
+            isFromCache = true
+        )
+        onWidgetsNeedRefresh?.invoke()
+        count
+    }
+
+    /**
+     * Switches between real persisted encrypted data and synthetic in-memory demo data.
+     * Demo Mode NEVER writes to Room, SQLCipher, or SharedPreferences.
+     */
+    fun setDemoMode(enabled: Boolean) {
+        if (_isDemoMode.value == enabled) return
+        if (enabled) {
+            savedRealUiState = _uiState.value
+            savedRealDayHistory = _dayHistoryState.value
+            savedRealWaterSummary = _waterSummary.value
+            savedRealAiUiState = _aiUiState.value
+            val today = LocalDate.now(clock)
+            val bundle = com.pulsevault.app.data.DemoBiometricData.build(
+                today = today,
+                waterGoalMl = _appSettings.value.dailyWaterGoalMl,
+                includeSpo2AndBp = includeSpo2AndBp
+            )
+            _isDemoMode.value = true
+            _uiState.value = DashboardUiState.Ready(
+                telemetry = bundle.todayTelemetry,
+                trendHistory = bundle.trendHistory,
+                grantedPermissions = requiredPermissions,
+                lastSyncTimestamp = bundle.todayTelemetry.lastSyncedInstant,
+                settingsFallbackRequired = false,
+                isFromCache = true
+            )
+            _dayHistoryState.value = DayHistoryState(
+                today = today,
+                selectedDate = today,
+                availableDates = buildAvailableDates(today, bundle.snapshotsByDate.keys),
+                datesWithData = bundle.snapshotsByDate.keys,
+                snapshotsByDate = bundle.snapshotsByDate,
+                waterByDate = bundle.waterByDate,
+                foodByDate = bundle.foodByDate,
+                journalByDate = bundle.journalByDate
+            )
+            _waterSummary.value = bundle.todayWater
+        } else {
+            _isDemoMode.value = false
+            savedRealUiState?.let { _uiState.value = it }
+            savedRealDayHistory?.let { _dayHistoryState.value = it }
+            savedRealWaterSummary?.let { _waterSummary.value = it }
+            savedRealAiUiState?.let { _aiUiState.value = it }
+            savedRealUiState = null
+            savedRealDayHistory = null
+            savedRealWaterSummary = null
+            savedRealAiUiState = null
+        }
+    }
 
     /**
      * Manual on-demand insight generation using the configured [HealthInsightProvider].
@@ -911,7 +999,8 @@ class DashboardViewModel(
                         onFullLocalWipe = {
                             PulseVaultDatabase.resetCorruptedDatabase(appContext)
                         },
-                        allowLoopbackCleartext = com.pulsevault.app.BuildConfig.ALLOW_LOOPBACK_CLEARTEXT
+                        allowLoopbackCleartext = com.pulsevault.app.BuildConfig.ALLOW_LOOPBACK_CLEARTEXT,
+                        includeSpo2AndBp = com.pulsevault.app.BuildConfig.INCLUDE_SPO2_AND_BP
                     ) as T
                 }
             }

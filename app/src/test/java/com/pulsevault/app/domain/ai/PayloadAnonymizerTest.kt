@@ -67,7 +67,7 @@ class PayloadAnonymizerTest {
         // Allow-listed numeric/status fields MUST be present
         assertTrue(json.contains("\"recovery_score\": 82"))
         assertTrue(json.contains("\"sleep_score\": 91"))
-        assertTrue(json.contains("\"strain_score\": 11.4"))
+        assertTrue(json.contains("\"daily_load_score\": 11.4"))
         assertTrue(json.contains("\"derived_resting_hr_bpm\": 53.4"))
         assertTrue(json.contains("\"baseline_resting_hr_bpm\": 55.2"))
         assertTrue(json.contains("\"sleep_duration_minutes\": 445"))

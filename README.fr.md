@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
+![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -34,7 +34,7 @@
 - **Zéro télémétrie et exclusion des sauvegardes :** Aucun serveur développeur, compte, analytics, Crashlytics ni SDK publicitaire. `android:allowBackup="false"`, `backup_rules.xml` et `data_extraction_rules.xml` excluent `root`, `file`, `database` et `sharedpref` des sauvegardes cloud et du transfert appareil à appareil (Android 12+).
 - **Sécurité de l'appareil :** **Verrouillage biométrique / code de l'appareil** optionnel, **blocage des captures d'écran (`FLAG_SECURE`)**, journaux de plantage locaux nettoyés (`filesDir/crashes/`) et attestation locale **18+** sans donnée d'identité au premier lancement.
 - **Unités Métrique (SI) / Impérial (US) :** Bascule instantanée (`ml`/`fl oz`, `kg`/`lbs`, `cm`/`ft & in`, `km`/`mi`, `°C`/`°F`) avec persistance strictement en SI dans Room.
-- **FC au repos dérivée (P10) et références glissantes sur 14 jours :** Estime la FC au repos via le 10e percentile inférieur des mesures valides pendant le sommeil (≥20 mesures) en l'absence de valeur rapportée. Inclut la calibration initiale (`Calibration X/3`), des fiches transparentes « Comment est-ce calculé ? » et un score de **Charge (0–21)** indépendant du taux d'échantillonnage.
+- **FC au repos dérivée (P10) et références glissantes sur 14 jours :** Estime la FC au repos via le 10e percentile inférieur des mesures valides pendant le sommeil (≥20 mesures) en l'absence de valeur rapportée. Inclut la calibration initiale (`Calibration X/3`), des fiches transparentes « Comment est-ce calculé ? » et un score de **Charge quotidienne (0–100)** indépendant du taux d'échantillonnage.
 - **Indicateurs de bien-être :** **Besoin de sommeil / Dette** dynamique, **Points cardio hebdo** (glissant sur 7 jours) et **Journal d'habitudes** chiffré.
 - **Hydratation et Nutrition :** Suivi local de l'eau, journal alimentaire et calculateur déterministe **Mifflin-St Jeor (MB/TDEE et macros)** doté de seuils de sécurité non cliniques (`max(MB, 1 200 / 1 500 kcal)` et déficit maximal de 25 %) ainsi que d'une option **Masquer les objectifs calories et poids**.
 - **Widgets Jetpack Glance :** Trois widgets au thème Lavande (**Récupération**, **Hydratation rapide** et **Résumé du jour**) respectant le verrouillage de l'application, traduits et fournis avec des aperçus XML et images statiques.
@@ -88,7 +88,7 @@ La signature release lit les identifiants depuis un fichier `keystore.properties
 - [LICENSE](LICENSE) — Licence MIT (code source uniquement)
 - [NOTICE](NOTICE) — Mentions tierces (SQLCipher BSD-3, OpenSSL, SQLite, Apache-2.0) et notice de marque
 - [DISCLAIMER.md](DISCLAIMER.md) — Avertissements bien-être non médicaux (EN / FR, *Loi Toubon*) et clause de sauvegarde européenne
-- [PRIVACY.md](PRIVACY.md) — Politique de confidentialité locale, engagement Limited Use Health Connect et transparence BYOK (EN / FR)
+- [PRIVACY.md](PRIVACY.md) — Politique de confidentialité locale, engagement Limited Use Health Connect et transparence BYOK (EN / FR) · HTML statique : [docs/privacy.html](docs/privacy.html)
 - [SECURITY.md](SECURITY.md) — Modèle de menace, versions prises en charge, signalement privé des vulnérabilités et note CRA
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Guide de contribution, conventions et soumissions interdites
 

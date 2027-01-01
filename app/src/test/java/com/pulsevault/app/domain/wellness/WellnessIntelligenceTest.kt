@@ -50,10 +50,10 @@ class WellnessIntelligenceTest {
 
     @Test
     fun sleepNeed_calculatesBaseStrainDebtAndNapCreditWithBounds() {
-        // Base 480 + strain(10 * 3 = 30) + debt((60+60)*0.35 = 42) - nap(20) = 532
+        // Base 480 + load(50 * 0.60 = 30) + debt((60+60)*0.35 = 42) - nap(20) = 532
         val result = WellnessIntelligence.calculateSleepNeed(
             baselineSleepMinutes = 480.0,
-            todayStrainScore = 10.0,
+            todayStrainScore = 50.0,
             prior7DaySleepMinutes = listOf(420L, 420L, 490L),
             napMinutesToday = 20L
         )
@@ -66,7 +66,7 @@ class WellnessIntelligenceTest {
         // Extreme debt is capped at 180 min and recommended at 660 min
         val extreme = WellnessIntelligence.calculateSleepNeed(
             baselineSleepMinutes = 540.0,
-            todayStrainScore = 21.0,
+            todayStrainScore = 100.0,
             prior7DaySleepMinutes = List(7) { 240L },
             napMinutesToday = 0L
         )
@@ -80,7 +80,7 @@ class WellnessIntelligenceTest {
         val inputs = (1..9).map { day ->
             DailyCardioInput(
                 dateIso = "2026-12-0$day",
-                strainScore = if (day >= 3) 12.0 else 20.0,
+                strainScore = if (day >= 3) 55.0 else 95.0,
                 exerciseMinutes = 40L,
                 stepsCount = 8_000L
             )
@@ -95,7 +95,7 @@ class WellnessIntelligenceTest {
 
         // Daily cap check
         val extreme = WellnessIntelligence.calculateWeeklyCardioPoints(
-            listOf(DailyCardioInput("2026-12-30", 21.0, 240L, 40_000L))
+            listOf(DailyCardioInput("2026-12-30", 100.0, 240L, 40_000L))
         )
         assertEquals(WellnessIntelligence.MAX_DAILY_CARDIO_POINTS, extreme.totalPoints)
     }

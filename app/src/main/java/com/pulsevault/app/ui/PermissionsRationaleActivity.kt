@@ -154,7 +154,12 @@ private fun RationaleContent(onClose: () -> Unit) {
                 ) {
                     Text(lString(R.string.rationale_data_types_title), style = MaterialTheme.typography.titleSmall, color = palette.inkPrimary)
                     Spacer(modifier = Modifier.height(2.dp))
-                    BiometricMetric.entries.forEach { metric ->
+                    BiometricMetric.entries
+                        .filter { metric ->
+                            com.pulsevault.app.BuildConfig.INCLUDE_SPO2_AND_BP ||
+                                (metric != BiometricMetric.SPO2 && metric != BiometricMetric.BLOOD_PRESSURE)
+                        }
+                        .forEach { metric ->
                         Text(
                             text = "• ${metric.localizedName()} (${metric.unit})",
                             style = MaterialTheme.typography.bodySmall,

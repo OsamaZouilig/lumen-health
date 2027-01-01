@@ -47,20 +47,23 @@ import kotlin.reflect.KClass
  */
 class HealthConnectManager(
     context: Context,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val includeSpo2AndBp: Boolean = com.pulsevault.app.BuildConfig.INCLUDE_SPO2_AND_BP
 ) : HealthDataSource {
 
     private val appContext: Context = context.applicationContext
 
-    private val metricPermissions: Map<BiometricMetric, String> = linkedMapOf(
-        BiometricMetric.HEART_RATE to HealthPermission.getReadPermission(HeartRateRecord::class),
-        BiometricMetric.RESTING_HEART_RATE to HealthPermission.getReadPermission(RestingHeartRateRecord::class),
-        BiometricMetric.SLEEP to HealthPermission.getReadPermission(SleepSessionRecord::class),
-        BiometricMetric.STEPS to HealthPermission.getReadPermission(StepsRecord::class),
-        BiometricMetric.EXERCISE to HealthPermission.getReadPermission(ExerciseSessionRecord::class),
-        BiometricMetric.SPO2 to HealthPermission.getReadPermission(OxygenSaturationRecord::class),
-        BiometricMetric.BLOOD_PRESSURE to HealthPermission.getReadPermission(BloodPressureRecord::class)
-    )
+    private val metricPermissions: Map<BiometricMetric, String> = buildMap {
+        put(BiometricMetric.HEART_RATE, HealthPermission.getReadPermission(HeartRateRecord::class))
+        put(BiometricMetric.RESTING_HEART_RATE, HealthPermission.getReadPermission(RestingHeartRateRecord::class))
+        put(BiometricMetric.SLEEP, HealthPermission.getReadPermission(SleepSessionRecord::class))
+        put(BiometricMetric.STEPS, HealthPermission.getReadPermission(StepsRecord::class))
+        put(BiometricMetric.EXERCISE, HealthPermission.getReadPermission(ExerciseSessionRecord::class))
+        if (includeSpo2AndBp) {
+            put(BiometricMetric.SPO2, HealthPermission.getReadPermission(OxygenSaturationRecord::class))
+            put(BiometricMetric.BLOOD_PRESSURE, HealthPermission.getReadPermission(BloodPressureRecord::class))
+        }
+    }
 
     override fun checkSdkStatus(): HealthSdkStatus {
         return when (HealthConnectClient.getSdkStatus(appContext, PROVIDER_PACKAGE_NAME)) {

@@ -271,16 +271,18 @@ fun DashboardScreen(
                         telemetry = telemetry
                     )
                 )
-                MetricCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    title = "SPO₂",
-                    display = buildSpo2Display(
-                        isGranted = grantedByMetric[BiometricMetric.SPO2] == true,
-                        telemetry = telemetry
+                if (com.pulsevault.app.BuildConfig.INCLUDE_SPO2_AND_BP) {
+                    MetricCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        title = "SPO₂",
+                        display = buildSpo2Display(
+                            isGranted = grantedByMetric[BiometricMetric.SPO2] == true,
+                            telemetry = telemetry
+                        )
                     )
-                )
+                }
             }
         }
 
@@ -306,15 +308,17 @@ fun DashboardScreen(
             )
         }
 
-        item {
-            MetricCard(
-                modifier = Modifier.fillMaxWidth(),
-                title = "BLOOD PRESSURE",
-                display = buildBloodPressureDisplay(
-                    isGranted = grantedByMetric[BiometricMetric.BLOOD_PRESSURE] == true,
-                    telemetry = telemetry
+        if (com.pulsevault.app.BuildConfig.INCLUDE_SPO2_AND_BP) {
+            item {
+                MetricCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = "BLOOD PRESSURE",
+                    display = buildBloodPressureDisplay(
+                        isGranted = grantedByMetric[BiometricMetric.BLOOD_PRESSURE] == true,
+                        telemetry = telemetry
+                    )
                 )
-            )
+            }
         }
 
         item {
@@ -510,9 +514,9 @@ private fun ScoreSummarySection(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                title = "STRAIN",
+                title = "DAILY LOAD",
                 value = score?.strainScore?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
-                unit = if (score?.strainScore != null) "/21" else null,
+                unit = if (score?.strainScore != null) "/100" else null,
                 subtitle = when {
                     score == null -> "Sync to score"
                     score.strainScore == null -> "No load"

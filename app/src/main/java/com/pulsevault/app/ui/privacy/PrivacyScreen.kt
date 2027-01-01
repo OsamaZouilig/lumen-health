@@ -60,7 +60,10 @@ import com.pulsevault.app.core.i18n.LocalLocalizedResources
 import com.pulsevault.app.core.i18n.lString
 import com.pulsevault.app.core.i18n.localizedName
 import com.pulsevault.app.core.units.UnitSystem
+import com.pulsevault.app.data.local.BackupBundle
+import com.pulsevault.app.data.local.EncryptedZipBackupManager
 import com.pulsevault.app.data.settings.AppLanguage
+import java.io.File
 import com.pulsevault.app.data.settings.AppSettings
 import com.pulsevault.app.data.settings.AppThemeMode
 import com.pulsevault.app.domain.ai.AiBackendMode
@@ -91,6 +94,10 @@ fun PrivacyScreen(
     onOpenNutritionTargets: () -> Unit,
     onExportJson: suspend () -> String,
     onExportCsv: suspend () -> String,
+    onExportBackupBundle: suspend () -> BackupBundle,
+    onRestoreBackupBundle: suspend (BackupBundle, Boolean) -> Result<Int>,
+    isDemoMode: Boolean,
+    onToggleDemoMode: (Boolean) -> Unit,
     onSaveAiConfig: (AiConfig) -> Unit,
     onTestAiConnection: (AiConfig) -> Unit,
     onInspectOutgoingJson: () -> String,
@@ -109,6 +116,16 @@ fun PrivacyScreen(
     var showByokConsentDialog by remember { mutableStateOf(false) }
     var showLicensesSheet by remember { mutableStateOf(false) }
     var jsonPreviewText by remember { mutableStateOf<String?>(null) }
+    var pendingUnencryptedExportType by remember { mutableStateOf<String?>(null) }
+    var showBackupPasswordDialog by remember { mutableStateOf(false) }
+    var backupPassword by remember { mutableStateOf("") }
+    var backupPasswordConfirm by remember { mutableStateOf("") }
+    var backupPasswordError by remember { mutableStateOf<String?>(null) }
+    var pendingZipExportPassword by remember { mutableStateOf<CharArray?>(null) }
+    var pendingRestoreUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var restorePassword by remember { mutableStateOf("") }
+    var restorePasswordError by remember { mutableStateOf<String?>(null) }
+    var pendingRestoreBundle by remember { mutableStateOf<BackupBundle?>(null) }
 
     var draftMode by remember(aiUiState.config) { mutableStateOf(aiUiState.config.backendMode) }
     var draftOptIn by remember(aiUiState.config) { mutableStateOf(aiUiState.config.byokOptInEnabled) }
@@ -166,8 +183,276 @@ fun PrivacyScreen(
         }
     }
 
+    val exportZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        val pwd = pendingZipExportPassword
+        pendingZipExportPassword = null
+        if (uri == null || pwd == null) {
+            pwd?.fill('\u0000')
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val tmpFile = File(context.cacheDir, "lumen_export_${System.currentTimeMillis()}.zip")
+            try {
+                val bundle = onExportBackupBundle()
+                val res = withContext(Dispatchers.IO) {
+                    EncryptedZipBackupManager.exportEncryptedZip(
+                        bundle = bundle,
+                        appVersion = BuildConfig.VERSION_NAME,
+                        password = pwd,
+                        outputFile = tmpFile
+                    )
+                }
+                if (res.isSuccess) {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            tmpFile.inputStream().use { input -> input.copyTo(out) }
+                        }
+                    }
+                    onNotify(localizedRes.getString(R.string.snack_backup_zip_ok))
+                } else {
+                    onNotify(res.exceptionOrNull()?.message ?: localizedRes.getString(R.string.snack_export_write_error))
+                }
+            } catch (e: Exception) {
+                onNotify(localizedRes.getString(R.string.snack_export_failed, e.message ?: "error"))
+            } finally {
+                pwd.fill('\u0000')
+                tmpFile.delete()
+            }
+        }
+    }
+
+    val openZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            restorePassword = ""
+            restorePasswordError = null
+            pendingRestoreUri = uri
+        }
+    }
+
     if (showLicensesSheet) {
         OpenSourceLicensesSheet(onDismiss = { showLicensesSheet = false })
+    }
+
+    if (showBackupPasswordDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showBackupPasswordDialog = false
+                backupPassword = ""
+                backupPasswordConfirm = ""
+                backupPasswordError = null
+            },
+            containerColor = palette.cardSurface,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text(lString(R.string.backup_zip_dialog_title), style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(lString(R.string.backup_zip_dialog_body), style = MaterialTheme.typography.bodySmall, color = palette.inkSecondary)
+                    OutlinedTextField(
+                        value = backupPassword,
+                        onValueChange = { backupPassword = it; backupPasswordError = null },
+                        label = { Text(lString(R.string.backup_password_label)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = backupPasswordConfirm,
+                        onValueChange = { backupPasswordConfirm = it; backupPasswordError = null },
+                        label = { Text(lString(R.string.backup_password_confirm_label)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (backupPasswordError != null) {
+                        Text(backupPasswordError!!, style = MaterialTheme.typography.labelSmall, color = palette.dangerText)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when {
+                        backupPassword.length < EncryptedZipBackupManager.MIN_PASSWORD_LENGTH ->
+                            backupPasswordError = localizedRes.getString(R.string.backup_password_short_error)
+                        backupPassword != backupPasswordConfirm ->
+                            backupPasswordError = localizedRes.getString(R.string.backup_password_mismatch_error)
+                        else -> {
+                            pendingZipExportPassword = backupPassword.toCharArray()
+                            showBackupPasswordDialog = false
+                            backupPassword = ""
+                            backupPasswordConfirm = ""
+                            backupPasswordError = null
+                            exportZipLauncher.launch("lumen-health-backup-${LocalDate.now()}.zip")
+                        }
+                    }
+                }) {
+                    Text(lString(R.string.backup_zip_continue), color = palette.accent, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showBackupPasswordDialog = false
+                    backupPassword = ""
+                    backupPasswordConfirm = ""
+                    backupPasswordError = null
+                }) {
+                    Text(lString(R.string.common_cancel), color = palette.inkSecondary)
+                }
+            }
+        )
+    }
+
+    if (pendingRestoreUri != null) {
+        AlertDialog(
+            onDismissRequest = {
+                pendingRestoreUri = null
+                restorePassword = ""
+                restorePasswordError = null
+            },
+            containerColor = palette.cardSurface,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text(lString(R.string.restore_zip_dialog_title), style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(lString(R.string.restore_zip_dialog_body), style = MaterialTheme.typography.bodySmall, color = palette.inkSecondary)
+                    OutlinedTextField(
+                        value = restorePassword,
+                        onValueChange = { restorePassword = it; restorePasswordError = null },
+                        label = { Text(lString(R.string.backup_password_label)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (restorePasswordError != null) {
+                        Text(restorePasswordError!!, style = MaterialTheme.typography.labelSmall, color = palette.dangerText)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val uri = pendingRestoreUri ?: return@TextButton
+                    val pwd = restorePassword.toCharArray()
+                    scope.launch {
+                        val tmpFile = File(context.cacheDir, "lumen_restore_${System.currentTimeMillis()}.zip")
+                        try {
+                            withContext(Dispatchers.IO) {
+                                context.contentResolver.openInputStream(uri)?.use { input ->
+                                    tmpFile.outputStream().use { out -> input.copyTo(out) }
+                                }
+                            }
+                            val res = withContext(Dispatchers.IO) {
+                                EncryptedZipBackupManager.importEncryptedZip(tmpFile, pwd)
+                            }
+                            res.onSuccess { bundle ->
+                                pendingRestoreUri = null
+                                restorePassword = ""
+                                restorePasswordError = null
+                                pendingRestoreBundle = bundle
+                            }.onFailure { err ->
+                                restorePasswordError = err.message ?: localizedRes.getString(R.string.restore_wrong_password)
+                            }
+                        } finally {
+                            pwd.fill('\u0000')
+                            tmpFile.delete()
+                        }
+                    }
+                }) {
+                    Text(lString(R.string.restore_zip_unlock), color = palette.accent, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    pendingRestoreUri = null
+                    restorePassword = ""
+                    restorePasswordError = null
+                }) {
+                    Text(lString(R.string.common_cancel), color = palette.inkSecondary)
+                }
+            }
+        )
+    }
+
+    if (pendingRestoreBundle != null) {
+        val bundle = pendingRestoreBundle!!
+        AlertDialog(
+            onDismissRequest = { pendingRestoreBundle = null },
+            containerColor = palette.cardSurface,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text(lString(R.string.restore_confirm_title), style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        lString(R.string.restore_confirm_body_fmt, bundle.snapshots.size, bundle.waterEntries.size, bundle.foodLogs.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkSecondary
+                    )
+                    Button(
+                        onClick = {
+                            pendingRestoreBundle = null
+                            scope.launch {
+                                onRestoreBackupBundle(bundle, true)
+                                    .onSuccess { onNotify(localizedRes.getString(R.string.snack_restore_ok)) }
+                                    .onFailure { onNotify(it.message ?: "Restore failed") }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.dangerText, contentColor = Color.White)
+                    ) {
+                        Text(lString(R.string.restore_replace_action), maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            pendingRestoreBundle = null
+                            scope.launch {
+                                onRestoreBackupBundle(bundle, false)
+                                    .onSuccess { onNotify(localizedRes.getString(R.string.snack_restore_ok)) }
+                                    .onFailure { onNotify(it.message ?: "Restore failed") }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(lString(R.string.restore_merge_action), color = palette.accent, maxLines = 1)
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { pendingRestoreBundle = null }) {
+                    Text(lString(R.string.common_cancel), color = palette.inkSecondary)
+                }
+            }
+        )
+    }
+
+    if (pendingUnencryptedExportType != null) {
+        val kind = pendingUnencryptedExportType!!
+        AlertDialog(
+            onDismissRequest = { pendingUnencryptedExportType = null },
+            containerColor = palette.cardSurface,
+            shape = RoundedCornerShape(24.dp),
+            title = { Text(lString(R.string.export_plain_warning_title), style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary) },
+            text = { Text(lString(R.string.export_plain_warning_body), style = MaterialTheme.typography.bodySmall, color = palette.inkSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingUnencryptedExportType = null
+                    if (kind == "json") {
+                        exportJsonLauncher.launch("lumen-health-export-${LocalDate.now()}.json")
+                    } else {
+                        exportCsvLauncher.launch("lumen-health-export-${LocalDate.now()}.csv")
+                    }
+                }) {
+                    Text(lString(R.string.export_plain_continue), color = palette.warningText, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingUnencryptedExportType = null }) {
+                    Text(lString(R.string.common_cancel), color = palette.inkSecondary)
+                }
+            }
+        )
     }
 
     if (showByokConsentDialog) {
@@ -482,6 +767,15 @@ fun PrivacyScreen(
                         onCheckedChange = onToggleHideCalorieTargets
                     )
 
+                    HorizontalDivider(color = palette.hairline)
+
+                    SwitchSettingRow(
+                        title = lString(R.string.demo_mode_title),
+                        subtitle = lString(R.string.demo_mode_sub),
+                        checked = isDemoMode,
+                        onCheckedChange = onToggleDemoMode
+                    )
+
                     if (!appSettings.hideCalorieAndWeightTargets) {
                         HorizontalDivider(color = palette.hairline)
 
@@ -777,21 +1071,47 @@ fun PrivacyScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedButton(
-                            onClick = { exportJsonLauncher.launch("lumen-health-export-${LocalDate.now()}.json") },
+                        Button(
+                            onClick = {
+                                backupPassword = ""
+                                backupPasswordConfirm = ""
+                                backupPasswordError = null
+                                showBackupPasswordDialog = true
+                            },
                             modifier = Modifier.weight(1f).height(42.dp),
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f))
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = Color.White)
                         ) {
-                            Text(lString(R.string.privacy_export_json), style = MaterialTheme.typography.labelSmall, color = palette.accent, maxLines = 1, softWrap = false)
+                            Text(lString(R.string.backup_zip_button), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
                         }
                         OutlinedButton(
-                            onClick = { exportCsvLauncher.launch("lumen-health-export-${LocalDate.now()}.csv") },
+                            onClick = { openZipLauncher.launch(arrayOf("application/zip", "application/octet-stream")) },
                             modifier = Modifier.weight(1f).height(42.dp),
                             shape = RoundedCornerShape(20.dp),
                             border = BorderStroke(0.5.dp, palette.accent.copy(alpha = 0.5f))
                         ) {
-                            Text(lString(R.string.privacy_export_csv), style = MaterialTheme.typography.labelSmall, color = palette.accent, maxLines = 1, softWrap = false)
+                            Text(lString(R.string.restore_zip_button), style = MaterialTheme.typography.labelSmall, color = palette.accent, maxLines = 1, softWrap = false)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { pendingUnencryptedExportType = "json" },
+                            modifier = Modifier.weight(1f).height(42.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(0.5.dp, palette.hairline)
+                        ) {
+                            Text(lString(R.string.privacy_export_json), style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary, maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = { pendingUnencryptedExportType = "csv" },
+                            modifier = Modifier.weight(1f).height(42.dp),
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(0.5.dp, palette.hairline)
+                        ) {
+                            Text(lString(R.string.privacy_export_csv), style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary, maxLines = 1, softWrap = false)
                         }
                     }
                     OutlinedButton(

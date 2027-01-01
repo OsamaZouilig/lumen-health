@@ -106,9 +106,9 @@
     <string name="cd_sync_wearable">Sincronizar datos</string>
     <string name="health_heart_activity">Actividad cardíaca</string>
     <string name="cd_explain_heart_activity">Cómo se calcula la actividad cardíaca</string>
-    <string name="explain_strain_title">Actividad cardíaca (Carga)</string>
-    <string name="explain_strain_formula">Combina minutos en reserva cardíaca elevada, duración de ejercicio y pasos diarios en una escala logarítmica de 0 a 21.</string>
-    <string name="health_strain_scale_fmt">Carga 0–21 · %1$s</string>
+    <string name="explain_strain_title">Carga diaria</string>
+    <string name="explain_strain_formula">Combina minutos en reserva cardíaca elevada, duración de ejercicio y pasos diarios en una escala logarítmica de 0 a 100.</string>
+    <string name="health_strain_scale_fmt">Carga diaria 0–100 · %1$s</string>
     <string name="health_strain_awaiting">Esperando datos</string>
     <string name="health_strain_light">Ligera</string>
     <string name="health_strain_moderate">Moderada</string>
@@ -120,7 +120,7 @@
     <string name="health_body_activity">Actividad corporal</string>
     <string name="cd_explain_body_activity">Cómo se calculan los anillos</string>
     <string name="explain_rings_title">Anillos de actividad</string>
-    <string name="explain_rings_formula">Cardio sigue Carga / 21. Fuerza sigue minutos de ejercicio hacia 60m/día. Flexibilidad sigue la puntuación de sueño (0–100%).</string>
+    <string name="explain_rings_formula">Cardio sigue Carga diaria (0–100). Fuerza sigue minutos de ejercicio hacia 60m/día. Flexibilidad sigue la puntuación de sueño (0–100%).</string>
     <string name="health_ring_cardio">Cardio</string>
     <string name="health_ring_strength">Fuerza</string>
     <string name="health_ring_flexibility">Flexibilidad</string>
@@ -142,7 +142,7 @@
     <string name="trend_metric_rhr">FCR</string>
     <string name="trend_metric_sleep">Sueño</string>
     <string name="trend_metric_steps">Pasos</string>
-    <string name="trend_metric_strain">Carga</string>
+    <string name="trend_metric_strain">Carga diaria</string>
     <string name="trend_empty_fmt">Sin datos de %1$s — sincroniza a diario.</string>
     <string name="trend_max_fmt">Máx %1$s</string>
     <string name="trend_min_fmt">Mín %1$s</string>
@@ -358,7 +358,7 @@
     <string name="sleep_need_title">Sueño recomendado</string>
     <string name="sleep_debt_label">Deuda</string>
     <string name="sleep_need_base">Base</string>
-    <string name="sleep_need_strain">Carga del día</string>
+    <string name="sleep_need_strain">Carga diaria</string>
     <string name="sleep_need_debt">Deuda acum. (7d)</string>
     <string name="sleep_need_nap">Crédito siesta</string>
     <string name="cardio_points_title">Puntos cardio sem.</string>
@@ -379,7 +379,7 @@
     <string name="widget_daily_label">Lumen Resumen</string>
     <string name="widget_recovery_desc">Recuperación diaria, FC en reposo y sueño recomendado</string>
     <string name="widget_water_desc">Progreso de hidratación con añadido rápido</string>
-    <string name="widget_daily_desc">Pasos diarios, calorías vs meta y carga</string>
+    <string name="widget_daily_desc">Pasos diarios, calorías vs meta y carga diaria</string>
     <string name="widget_calibrating_fmt">Calibrando (%1$d/3)</string>
     <string name="widget_ready">Listo</string>
     <string name="widget_calories_label">Calorías</string>
@@ -405,4 +405,37 @@
     <string name="privacy_about_version_fmt">Lumen Health %1$s · Licencia MIT</string>
     <string name="privacy_open_source_licenses">Licencias de código abierto</string>
     <string name="licenses_sheet_title">Licencias y avisos legales</string>
+    <!-- 1.4.0 AI Reporting, Encrypted ZIP Backup & Demo Mode -->
+    <string name="ai_report_response">Reportar respuesta</string>
+    <string name="ai_report_dialog_title">Reportar respuesta IA</string>
+    <string name="ai_report_dialog_note">La vista previa está depurada localmente (sin métricas de salud, claves API ni texto personal). Nada se envía automáticamente.</string>
+    <string name="ai_report_copy">Copiar</string>
+    <string name="ai_report_copied">Copiado</string>
+    <string name="ai_report_github">Issue GitHub</string>
+    <string name="ai_report_email">Correo</string>
+    <string name="backup_zip_button">ZIP cifrado</string>
+    <string name="restore_zip_button">Restaurar ZIP</string>
+    <string name="backup_zip_dialog_title">Crear copia ZIP AES-256</string>
+    <string name="backup_zip_dialog_body">Elige una contraseña segura (mín. 8 caracteres). Nunca se guarda ni puede recuperarse.</string>
+    <string name="backup_password_label">Contraseña</string>
+    <string name="backup_password_confirm_label">Confirmar</string>
+    <string name="backup_password_short_error">Usa al menos 8 caracteres.</string>
+    <string name="backup_password_mismatch_error">Las contraseñas no coinciden.</string>
+    <string name="backup_zip_continue">Elegir archivo</string>
+    <string name="snack_backup_zip_ok">Copia ZIP cifrada guardada.</string>
+    <string name="restore_zip_dialog_title">Restaurar ZIP cifrado</string>
+    <string name="restore_zip_dialog_body">Introduce la contraseña usada al crear esta copia.</string>
+    <string name="restore_zip_unlock">Desbloquear</string>
+    <string name="restore_wrong_password">Contraseña incorrecta o archivo no válido.</string>
+    <string name="restore_confirm_title">Confirmar restauración</string>
+    <string name="restore_confirm_body_fmt">El archivo contiene %1$d días, %2$d registros de agua y %3$d comidas. Reemplazar borra tus datos locales; Combinar conserva los existentes.</string>
+    <string name="restore_replace_action">Reemplazar datos</string>
+    <string name="restore_merge_action">Combinar</string>
+    <string name="snack_restore_ok">Copia restaurada localmente.</string>
+    <string name="export_plain_warning_title">Exportación sin cifrar</string>
+    <string name="export_plain_warning_body">Los archivos JSON y CSV NO están cifrados fuera de Lumen Health. Usa ZIP cifrado para proteger tus datos.</string>
+    <string name="export_plain_continue">Exportar igualmente</string>
+    <string name="demo_mode_title">Modo demo (en memoria)</string>
+    <string name="demo_mode_sub">Muestra datos ficticios para capturas; nunca escribe en la base</string>
+    <string name="demo_mode_banner">DATOS DEMO — FICTICIOS</string>
 </resources>

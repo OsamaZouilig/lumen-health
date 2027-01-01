@@ -1,5 +1,6 @@
 package com.pulsevault.app.data
 
+import com.pulsevault.app.data.local.BackupBundle
 import com.pulsevault.app.data.local.DailyScoreEntity
 import com.pulsevault.app.data.local.DailySnapshotEntity
 import com.pulsevault.app.data.local.FoodLogEntity
@@ -349,6 +350,51 @@ class HealthRepository(
         val food = localStore.getAllFoodLogs()
         val journal = localStore.getAllJournalEntries()
         return LocalDataExporter.exportAsCsv(snapshots, scores, water, food, journal)
+    }
+
+    suspend fun exportBackupBundle(): BackupBundle {
+        return BackupBundle(
+            snapshots = localStore.getRecentSnapshots(EXPORT_MAX_DAYS),
+            scores = localStore.getRecentScores(EXPORT_MAX_DAYS),
+            waterEntries = localStore.getAllWaterEntries(),
+            foodLogs = localStore.getAllFoodLogs(),
+            journalEntries = localStore.getAllJournalEntries(),
+            nutritionProfile = localStore.getNutritionProfile()
+        )
+    }
+
+    suspend fun restoreBackupBundle(bundle: BackupBundle, replaceExisting: Boolean): Int {
+        if (replaceExisting) {
+            localStore.clearAll()
+        }
+        val scoresByDate = bundle.scores.associateBy { it.date }
+        for (snap in bundle.snapshots) {
+            val score = scoresByDate[snap.date] ?: DailyScoreEntity(
+                date = snap.date,
+                recoveryScore = null,
+                sleepScore = null,
+                strainScore = null,
+                baselineRestingHrBpm = null,
+                baselineSleepMinutes = null,
+                baselineDaysAvailable = 0,
+                baselineStatus = "CALIBRATING",
+                scoreExplanationJson = "{}"
+            )
+            localStore.upsertDay(snap, score)
+        }
+        for (w in bundle.waterEntries) {
+            localStore.insertWaterEntry(w.copy(id = 0L))
+        }
+        for (f in bundle.foodLogs) {
+            localStore.insertFoodLog(f.copy(id = 0L))
+        }
+        for (j in bundle.journalEntries) {
+            localStore.upsertJournalEntry(j)
+        }
+        bundle.nutritionProfile?.let { profile ->
+            localStore.upsertNutritionProfile(profile.copy(id = NutritionProfileEntity.SINGLETON_ID))
+        }
+        return bundle.totalItemCount
     }
 
     private suspend fun loadTrendHistory(limit: Int): List<DailyTrendPoint> {

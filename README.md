@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
+![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -34,12 +34,12 @@
 - **Zero Telemetry & Backup Exclusion:** No developer servers, accounts, analytics, Crashlytics, or ad SDKs. `android:allowBackup="false"`, `backup_rules.xml`, and `data_extraction_rules.xml` exclude `root`, `file`, `database`, and `sharedpref` from both cloud backup and Android 12+ device-to-device transfer.
 - **Device & Screen Security:** Optional **Biometric / Device Credential App Lock**, **Block Screenshots (`FLAG_SECURE`)**, sanitized local crash logs (`filesDir/crashes/`), and zero-PII local **18+ adult attestation** on first launch.
 - **Metric (SI) / Imperial (US) Units:** Instant unit toggle (`ml`/`fl oz`, `kg`/`lbs`, `cm`/`ft & in`, `km`/`mi`, `°C`/`°F`) with strict SI-only persistence in Room.
-- **Derived Resting HR (P10) & 14-Day Rolling Baselines:** Estimates resting HR from the lowest 10th percentile of valid raw sleep HR samples (≥20 samples) when a reported value is absent. Includes cold-start calibration (`Calibrating X/3`), transparent `"How is this calculated?"` sheets, and a sampling-rate-invariant **Strain (0–21)** formula.
+- **Derived Resting HR (P10) & 14-Day Rolling Baselines:** Estimates resting HR from the lowest 10th percentile of valid raw sleep HR samples (≥20 samples) when a reported value is absent. Includes cold-start calibration (`Calibrating X/3`), transparent `"How is this calculated?"` sheets, and a sampling-rate-invariant **Daily Load (0–100)** formula.
 - **Wellness Intelligence:** Deterministic **Dynamic Sleep Need / Sleep Debt**, 7-day rolling **Weekly Cardio Points**, and an encrypted daily **Behavior Journal**.
 - **Water & Nutrition Logging:** Local hydration tracking plus meal logging and a deterministic **Mifflin-St Jeor BMR/TDEE & macro calculator** featuring non-clinical safety floors (`max(BMR, 1,200 / 1,500 kcal)` and max 25% deficit) and an optional **Hide calorie & weight targets** toggle.
 - **Jetpack Glance Home-Screen Widgets:** Three Lavender-themed widgets (**Recovery Snapshot**, **Water Quick-Add**, and **Daily Summary**) with App Lock privacy gating, localized text, XML preview layouts, and static launcher preview images.
 - **Instant Localization:** Zero-restart switching across **English (`EN`)**, **Français (`FR`)**, **Español (`ES`)**, and **Deutsch (`DE`)**.
-- **Data Portability & Erasure:** Export your history locally as JSON or CSV via Android Storage Access Framework (SAF), or wipe all Room tables and Keystore-encrypted AI keys in one tap.
+- **Data Portability, Encrypted ZIP Backup & Demo Mode:** Export/restore standard password-protected **AES-256 `.zip` backups** (plus unencrypted JSON/CSV with an explicit warning), wipe all local data/keys/crash logs in one tap, or toggle in-memory **Demo Mode** for clean screenshots. Includes local **AI response reporting** (sanitized preview, never auto-sent).
 
 ---
 
@@ -88,7 +88,7 @@ Release signing reads credentials from an untracked `keystore.properties` file o
 - [LICENSE](LICENSE) — MIT License (source code only)
 - [NOTICE](NOTICE) — Third-party notices (SQLCipher BSD-3, OpenSSL, SQLite, Apache-2.0) & trademark notice
 - [DISCLAIMER.md](DISCLAIMER.md) — Non-medical wellness disclaimers (EN / FR, *Loi Toubon*) & EU civil-law savings clause
-- [PRIVACY.md](PRIVACY.md) — Local-first privacy policy, Health Connect Limited Use pledge & BYOK disclosures (EN / FR)
+- [PRIVACY.md](PRIVACY.md) — Local-first privacy policy, Health Connect Limited Use pledge & BYOK disclosures (EN / FR) · Static HTML: [docs/privacy.html](docs/privacy.html)
 - [SECURITY.md](SECURITY.md) — Threat model, supported versions, private vulnerability reporting & CRA notice
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Contribution guidelines, conventions & prohibited submissions
 

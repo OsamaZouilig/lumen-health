@@ -357,14 +357,14 @@ private fun HealthDayPage(
     val strainValue = score?.strainScore
     val strainBand = when {
         strainValue == null -> lString(R.string.health_strain_awaiting)
-        strainValue < 7.0 -> lString(R.string.health_strain_light)
-        strainValue < 14.0 -> lString(R.string.health_strain_moderate)
+        strainValue < 35.0 -> lString(R.string.health_strain_light)
+        strainValue < 70.0 -> lString(R.string.health_strain_moderate)
         else -> lString(R.string.health_strain_high)
     }
 
     val cardioPct = remember(strainValue) {
         val s = strainValue ?: return@remember 0
-        ((s / 21.0) * 100.0).roundToInt().coerceIn(0, 100)
+        s.roundToInt().coerceIn(0, 100)
     }
     val strengthPct = remember(telemetry?.exerciseMinutes) {
         val exMin = telemetry?.exerciseMinutes ?: 0L
@@ -422,7 +422,7 @@ private fun HealthDayPage(
                         CalculationExplanation(
                             title = localizedRes.getString(R.string.explain_strain_title),
                             liveValue = strainValue?.let {
-                                String.format(Locale.US, "%.1f / 21", it)
+                                String.format(Locale.US, "%.1f / 100", it)
                             } ?: "—",
                             formulaSummary = localizedRes.getString(R.string.explain_strain_formula),
                             baselineStatus = score?.baseline?.status ?: BaselineStatus.CALIBRATING,
@@ -451,7 +451,7 @@ private fun HealthDayPage(
                                 ScoreComponentDelta(
                                     localizedRes.getString(R.string.health_ring_cardio),
                                     "$cardioPct%",
-                                    "21.0 max",
+                                    "100 max",
                                     strainValue?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
                                     0.0
                                 ),
@@ -537,7 +537,7 @@ private fun HealthDayPage(
                             if (strainValue != null) {
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "/ 21",
+                                    text = "/ 100",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = palette.inkSecondary,
                                     maxLines = 1,

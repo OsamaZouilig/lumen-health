@@ -45,8 +45,8 @@ android {
         applicationId = "com.pulsevault.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "1.3.4"
+        versionCode = 13
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -57,10 +57,12 @@ android {
             dimension = "distribution"
             isDefault = true
             buildConfigField("boolean", "ALLOW_LOOPBACK_CLEARTEXT", "true")
+            buildConfigField("boolean", "INCLUDE_SPO2_AND_BP", "true")
         }
         create("play") {
             dimension = "distribution"
             buildConfigField("boolean", "ALLOW_LOOPBACK_CLEARTEXT", "false")
+            buildConfigField("boolean", "INCLUDE_SPO2_AND_BP", "false")
         }
     }
 
@@ -142,6 +144,7 @@ dependencies {
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.zip4j)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

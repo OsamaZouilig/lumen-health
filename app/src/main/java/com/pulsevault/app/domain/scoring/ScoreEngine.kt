@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /**
- * Pure, deterministic scoring engine for Sleep (0–100), Recovery (0–100), and Strain (0–21).
+ * Pure, deterministic scoring engine for Sleep (0–100), Recovery (0–100), and Daily Load (0–100).
  *
  * Returns structured [ScoreComponentDelta] breakdowns alongside every score so the UI can
  * explain how each value was derived.
@@ -45,7 +45,7 @@ object ScoreEngine {
     private const val MAX_SAMPLE_DT_MIN = 5.0
     private const val STRAIN_LOG_SCALE = 8.0
     private const val STRAIN_HIGH_DAY_LOAD = 240.0
-    private const val MAX_STRAIN = 21.0
+    private const val MAX_DAILY_LOAD = 100.0
 
     fun extractSleepStageBreakdown(sleepSessions: List<SleepSession>?): SleepStageBreakdown {
         var deep = 0L
@@ -279,7 +279,7 @@ object ScoreEngine {
                 ScoreComponentDelta(
                     factor = "Cardio / activity load",
                     actualValue = "—",
-                    referenceValue = "0–21 scale",
+                    referenceValue = "0–100 scale",
                     deltaText = "No activity inputs",
                     impactPoints = 0.0
                 )
@@ -324,11 +324,11 @@ object ScoreEngine {
         val strain = if (rawLoad <= 0.0) {
             0.0
         } else {
-            val scaled = MAX_STRAIN * (
+            val scaled = MAX_DAILY_LOAD * (
                 ln(1.0 + rawLoad / STRAIN_LOG_SCALE) /
                     ln(1.0 + STRAIN_HIGH_DAY_LOAD / STRAIN_LOG_SCALE)
                 )
-            roundToOneDecimal(scaled.coerceIn(0.0, MAX_STRAIN))
+            roundToOneDecimal(scaled.coerceIn(0.0, MAX_DAILY_LOAD))
         }
 
         val factors = buildList {

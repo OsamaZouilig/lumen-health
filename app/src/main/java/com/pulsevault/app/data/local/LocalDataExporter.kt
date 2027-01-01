@@ -47,7 +47,7 @@ object LocalDataExporter {
                 append("      \"water_intake_ml\": ").append(totalWaterMl).append(",\n")
                 append("      \"recovery_score\": ").append(score?.recoveryScore ?: "null").append(",\n")
                 append("      \"sleep_score\": ").append(score?.sleepScore ?: "null").append(",\n")
-                append("      \"strain_score\": ").append(fmt(score?.strainScore)).append(",\n")
+                append("      \"daily_load_score\": ").append(fmt(score?.strainScore)).append(",\n")
                 append("      \"baseline_days_available\": ").append(score?.baselineDaysAvailable ?: 0).append(",\n")
                 append("      \"baseline_status\": \"").append(score?.baselineStatus ?: "CALIBRATING").append("\",\n")
                 append("      \"food_calories_kcal\": ").append(foodCal).append(",\n")
@@ -116,7 +116,7 @@ object LocalDataExporter {
         val sorted = snapshots.sortedBy { it.date }
         return buildString {
             appendLine(
-                "date,steps_count,derived_resting_hr_bpm,reported_resting_hr_bpm,min_hr_bpm,avg_hr_bpm,max_hr_bpm,hr_sample_count,sleep_duration_minutes,exercise_minutes,spo2_percentage,water_intake_ml,recovery_score,sleep_score,strain_score,baseline_days_available,baseline_status,food_calories_kcal,food_protein_g,food_carbs_g,food_fat_g,journal_tags"
+                "date,steps_count,derived_resting_hr_bpm,reported_resting_hr_bpm,min_hr_bpm,avg_hr_bpm,max_hr_bpm,hr_sample_count,sleep_duration_minutes,exercise_minutes,spo2_percentage,water_intake_ml,recovery_score,sleep_score,daily_load_score,baseline_days_available,baseline_status,food_calories_kcal,food_protein_g,food_carbs_g,food_fat_g,journal_tags"
             )
             sorted.forEach { snap ->
                 val score = scoresByDate[snap.date]

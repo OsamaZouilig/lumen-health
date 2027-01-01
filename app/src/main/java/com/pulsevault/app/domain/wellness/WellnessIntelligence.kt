@@ -80,9 +80,9 @@ object WellnessIntelligence {
 
         val strain = (todayStrainScore ?: 0.0)
             .takeIf { !it.isNaN() && !it.isInfinite() }
-            ?.coerceIn(0.0, 21.0)
+            ?.coerceIn(0.0, 100.0)
             ?: 0.0
-        val strainBonus = (strain * 3.0).roundToInt().coerceIn(0, MAX_STRAIN_BONUS_MINUTES)
+        val strainBonus = (strain * 0.60).roundToInt().coerceIn(0, MAX_STRAIN_BONUS_MINUTES)
 
         val rawDebt = prior7DaySleepMinutes
             .takeLast(7)
@@ -116,7 +116,7 @@ object WellnessIntelligence {
         val breakdown = ArrayList<Pair<String, Int>>(window.size)
 
         for (day in window) {
-            val strainPart = ((day.strainScore ?: 0.0).coerceIn(0.0, 21.0) * 1.4).coerceAtMost(28.0)
+            val strainPart = ((day.strainScore ?: 0.0).coerceIn(0.0, 100.0) * 0.28).coerceAtMost(28.0)
             val exercisePart = ((day.exerciseMinutes ?: 0L).coerceAtLeast(0L) * 0.12).coerceAtMost(10.8)
             val extraSteps = ((day.stepsCount ?: 0L) - 3_000L).coerceAtLeast(0L)
             val stepPart = (extraSteps / 2_500.0).coerceAtMost(4.0)

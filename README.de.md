@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.3.4](https://img.shields.io/badge/Version-1.3.4-7F569C)
+![Version 1.4.0](https://img.shields.io/badge/Version-1.4.0-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -34,7 +34,7 @@
 - **Null Telemetrie & Backup-Ausschluss:** Keine Entwickler-Server, Konten, Analytics, Crashlytics oder Werbe-SDKs. `android:allowBackup="false"`, `backup_rules.xml` und `data_extraction_rules.xml` schließen `root`, `file`, `database` und `sharedpref` von Cloud-Backups sowie Android-12+-Geräteübertragungen aus.
 - **Geräte- & Bildschirmschutz:** Optionale **biometrische / Geräte-PIN-Sperre**, **Screenshot-Sperre (`FLAG_SECURE`)**, bereinigte lokale Absturzprotokolle (`filesDir/crashes/`) und lokale **18+-Bestätigung** ohne Identitätsdaten beim ersten Start.
 - **Metrische (SI) / Imperiale (US) Einheiten:** Sofortige Umschaltung (`ml`/`fl oz`, `kg`/`lbs`, `cm`/`ft & in`, `km`/`mi`, `°C`/`°F`) bei strikter SI-Speicherung in Room.
-- **Abgeleitete Ruhe-HF (P10) & 14-Tage-Referenz:** Berechnet die Ruheherzfrequenz aus dem unteren 10. Perzentil gültiger Schlaf-Messwerte (≥20 Messpunkte), falls kein gemeldeter Wert vorliegt. Enthält Kaltstart-Kalibrierung (`Kalibrierung X/3`), transparente „Wie wird das berechnet?“-Ansichten und eine abtastratenunabhängige **Belastungsformel (0–21)**.
+- **Abgeleitete Ruhe-HF (P10) & 14-Tage-Referenz:** Berechnet die Ruheherzfrequenz aus dem unteren 10. Perzentil gültiger Schlaf-Messwerte (≥20 Messpunkte), falls kein gemeldeter Wert vorliegt. Enthält Kaltstart-Kalibrierung (`Kalibrierung X/3`), transparente „Wie wird das berechnet?“-Ansichten und eine abtastratenunabhängige **Tagesbelastungsformel (0–100)**.
 - **Wellness-Kennzahlen:** Dynamischer **Schlafbedarf / Schlafdefizit**, rollierende 7-Tage-**Wochen-Cardiopunkte** und ein verschlüsseltes tägliches **Gewohnheiten**-Journal.
 - **Wasser & Ernährung:** Lokales Hydrations- und Mahlzeitentracking samt deterministischem **Mifflin-St-Jeor-BMR/TDEE- & Makrorechner** mit nicht-klinischen Sicherheitsuntergrenzen (`max(BMR, 1.200 / 1.500 kcal)` und max. 25 % Defizit) sowie optionaler Einstellung **Kalorien- und Gewichtsziele ausblenden**.
 - **Jetpack-Glance-Widgets:** Drei Widgets im Lavendel-Stil (**Erholung**, **Wasser schnell hinzufügen** und **Tagesübersicht**) mit App-Lock-Datenschutz, lokalisierten Texten, XML-Vorschaulayouts und statischen Launcher-Vorschaubildern.
@@ -88,7 +88,7 @@ Die Release-Signierung liest Zugangsdaten aus einer nicht versionierten `keystor
 - [LICENSE](LICENSE) — MIT-Lizenz (nur Quellcode)
 - [NOTICE](NOTICE) — Drittanbieter-Hinweise (SQLCipher BSD-3, OpenSSL, SQLite, Apache-2.0) & Markenhinweis
 - [DISCLAIMER.md](DISCLAIMER.md) — Nicht-medizinische Wellness-Hinweise (EN / FR, *Loi Toubon*) & EU-Zivilrechts-Salvatorikklausel
-- [PRIVACY.md](PRIVACY.md) — Lokale Datenschutzerklärung, Health-Connect-Limited-Use-Zusage & BYOK-Hinweise (EN / FR)
+- [PRIVACY.md](PRIVACY.md) — Lokale Datenschutzerklärung, Health-Connect-Limited-Use-Zusage & BYOK-Hinweise (EN / FR) · Statisches HTML: [docs/privacy.html](docs/privacy.html)
 - [SECURITY.md](SECURITY.md) — Bedrohungsmodell, unterstützte Versionen, private Schwachstellenmeldung & CRA-Hinweis
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Beitragsrichtlinien, Konventionen & unzulässige Einreichungen
 

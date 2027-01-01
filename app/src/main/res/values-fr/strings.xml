@@ -106,9 +106,9 @@
     <string name="cd_sync_wearable">Synchroniser les données</string>
     <string name="health_heart_activity">Activité cardiaque</string>
     <string name="cd_explain_heart_activity">Comment l\'activité cardiaque est calculée</string>
-    <string name="explain_strain_title">Activité cardiaque (Charge)</string>
-    <string name="explain_strain_formula">Combine les minutes en réserve cardiaque élevée, la durée d\'exercice et les pas sur une échelle logarithmique de 0 à 21.</string>
-    <string name="health_strain_scale_fmt">Charge 0–21 · %1$s</string>
+    <string name="explain_strain_title">Charge quotidienne</string>
+    <string name="explain_strain_formula">Combine les minutes en réserve cardiaque élevée, la durée d\'exercice et les pas sur une échelle logarithmique de 0 à 100.</string>
+    <string name="health_strain_scale_fmt">Charge quotidienne 0–100 · %1$s</string>
     <string name="health_strain_awaiting">En attente</string>
     <string name="health_strain_light">Léger</string>
     <string name="health_strain_moderate">Modéré</string>
@@ -120,7 +120,7 @@
     <string name="health_body_activity">Activité globale</string>
     <string name="cd_explain_body_activity">Comment les anneaux sont calculés</string>
     <string name="explain_rings_title">Anneaux d\'activité</string>
-    <string name="explain_rings_formula">Cardio suit Charge / 21. Force suit les minutes d\'exercice vers un objectif de 60 min/jour. Souplesse suit le Score sommeil (0–100 %).</string>
+    <string name="explain_rings_formula">Cardio suit Charge quotidienne (0–100). Force suit les minutes d\'exercice vers un objectif de 60 min/jour. Souplesse suit le Score sommeil (0–100 %).</string>
     <string name="health_ring_cardio">Cardio</string>
     <string name="health_ring_strength">Force</string>
     <string name="health_ring_flexibility">Souplesse</string>
@@ -142,7 +142,7 @@
     <string name="trend_metric_rhr">FC repos</string>
     <string name="trend_metric_sleep">Sommeil</string>
     <string name="trend_metric_steps">Pas</string>
-    <string name="trend_metric_strain">Charge</string>
+    <string name="trend_metric_strain">Charge quotidienne</string>
     <string name="trend_empty_fmt">Aucune donnée %1$s — synchronisez chaque jour.</string>
     <string name="trend_max_fmt">Max %1$s</string>
     <string name="trend_min_fmt">Min %1$s</string>
@@ -359,7 +359,7 @@
     <string name="sleep_need_title">Besoin de sommeil</string>
     <string name="sleep_debt_label">Dette</string>
     <string name="sleep_need_base">Base personnelle</string>
-    <string name="sleep_need_strain">Charge du jour</string>
+    <string name="sleep_need_strain">Charge quotidienne</string>
     <string name="sleep_need_debt">Dette cumulée (7j)</string>
     <string name="sleep_need_nap">Crédit sieste</string>
     <string name="cardio_points_title">Points cardio hebdo</string>
@@ -380,7 +380,7 @@
     <string name="widget_daily_label">Lumen Résumé</string>
     <string name="widget_recovery_desc">Score de récupération, FC au repos et besoin de sommeil</string>
     <string name="widget_water_desc">Suivi d\'hydratation du jour avec ajout rapide</string>
-    <string name="widget_daily_desc">Pas du jour, calories vs objectif et charge</string>
+    <string name="widget_daily_desc">Pas du jour, calories vs objectif et charge quotidienne</string>
     <string name="widget_calibrating_fmt">Calibrage (%1$d/3)</string>
     <string name="widget_ready">Prêt</string>
     <string name="widget_calories_label">Calories</string>
@@ -406,4 +406,37 @@
     <string name="privacy_about_version_fmt">Lumen Health %1$s · Licence MIT</string>
     <string name="privacy_open_source_licenses">Licences open source</string>
     <string name="licenses_sheet_title">Licences open source et mentions</string>
+    <!-- 1.4.0 AI Reporting, Encrypted ZIP Backup & Demo Mode -->
+    <string name="ai_report_response">Signaler la réponse</string>
+    <string name="ai_report_dialog_title">Signaler une réponse IA</string>
+    <string name="ai_report_dialog_note">L\'aperçu ci-dessous est nettoyé localement (aucune mesure santé, clé API ni texte personnel). Rien n\'est envoyé automatiquement.</string>
+    <string name="ai_report_copy">Copier</string>
+    <string name="ai_report_copied">Copié</string>
+    <string name="ai_report_github">Ticket GitHub</string>
+    <string name="ai_report_email">E-mail</string>
+    <string name="backup_zip_button">ZIP chiffré</string>
+    <string name="restore_zip_button">Restaurer ZIP</string>
+    <string name="backup_zip_dialog_title">Créer une sauvegarde ZIP AES-256</string>
+    <string name="backup_zip_dialog_body">Choisissez un mot de passe fort (min. 8 caractères). Il n\'est jamais enregistré ni récupérable.</string>
+    <string name="backup_password_label">Mot de passe</string>
+    <string name="backup_password_confirm_label">Confirmer</string>
+    <string name="backup_password_short_error">Utilisez au moins 8 caractères.</string>
+    <string name="backup_password_mismatch_error">Les mots de passe diffèrent.</string>
+    <string name="backup_zip_continue">Choisir le fichier</string>
+    <string name="snack_backup_zip_ok">Sauvegarde ZIP chiffrée enregistrée.</string>
+    <string name="restore_zip_dialog_title">Restaurer un ZIP chiffré</string>
+    <string name="restore_zip_dialog_body">Saisissez le mot de passe utilisé lors de la création de cette sauvegarde.</string>
+    <string name="restore_zip_unlock">Déverrouiller</string>
+    <string name="restore_wrong_password">Mot de passe incorrect ou archive invalide.</string>
+    <string name="restore_confirm_title">Confirmer la restauration</string>
+    <string name="restore_confirm_body_fmt">L\'archive contient %1$d jours, %2$d entrées d\'eau et %3$d repas. Remplacer efface d\'abord vos données locales ; Fusionner conserve l\'existant.</string>
+    <string name="restore_replace_action">Remplacer les données</string>
+    <string name="restore_merge_action">Fusionner</string>
+    <string name="snack_restore_ok">Sauvegarde restaurée localement.</string>
+    <string name="export_plain_warning_title">Export non chiffré</string>
+    <string name="export_plain_warning_body">Les fichiers JSON et CSV ne sont PAS chiffrés hors de Lumen Health. Privilégiez la sauvegarde ZIP chiffrée pour plus de sécurité.</string>
+    <string name="export_plain_continue">Exporter quand même</string>
+    <string name="demo_mode_title">Mode démo (en mémoire)</string>
+    <string name="demo_mode_sub">Affiche des données fictives pour captures ; n\'écrit jamais dans la base</string>
+    <string name="demo_mode_banner">DONNÉES DÉMO — FICTIVES</string>
 </resources>

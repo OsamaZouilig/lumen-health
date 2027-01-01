@@ -1,6 +1,7 @@
 package com.pulsevault.app.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
@@ -21,6 +23,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
@@ -83,6 +87,7 @@ fun PulseVaultApp(
     val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
     val permissionStatuses by viewModel.permissionStatuses.collectAsStateWithLifecycle()
     val pendingCrash by viewModel.pendingCrashReport.collectAsStateWithLifecycle()
+    val isDemoMode by viewModel.isDemoMode.collectAsStateWithLifecycle()
 
     var activeTab by rememberSaveable { mutableStateOf(PulseVaultTab.HOME) }
     var activeExplanation by remember { mutableStateOf<CalculationExplanation?>(null) }
@@ -347,6 +352,10 @@ fun PulseVaultApp(
                     onOpenNutritionTargets = onOpenNutritionTargets,
                     onExportJson = viewModel::exportLocalDataJson,
                     onExportCsv = viewModel::exportLocalDataCsv,
+                    onExportBackupBundle = viewModel::exportBackupBundle,
+                    onRestoreBackupBundle = viewModel::restoreBackupBundle,
+                    isDemoMode = isDemoMode,
+                    onToggleDemoMode = viewModel::setDemoMode,
                     onSaveAiConfig = onSaveAiConfig,
                     onTestAiConnection = viewModel::testAiConnection,
                     onInspectOutgoingJson = viewModel::buildOutgoingJsonPreview,
@@ -354,6 +363,28 @@ fun PulseVaultApp(
                     onDeleteAllData = onDeleteAllData,
                     onNotify = showSnackbar
                 )
+            }
+
+            if (isDemoMode) {
+                Surface(
+                    color = palette.warningBg,
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(0.5.dp, palette.warningText.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 6.dp)
+                ) {
+                    Text(
+                        text = lString(R.string.demo_mode_banner),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.warningText,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             if (pendingCrash != null) {

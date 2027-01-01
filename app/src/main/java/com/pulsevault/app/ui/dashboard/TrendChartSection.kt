@@ -157,7 +157,7 @@ fun TrendChartSection(
                 val rawMax = nonNullValues.maxOrNull() ?: 1.0
                 val minVal = if (selectedMetric.isBar) 0.0 else (rawMin - 2.0).coerceAtLeast(0.0)
                 val maxVal = when {
-                    selectedMetric == TrendMetric.STRAIN -> maxOf(21.0, rawMax)
+                    selectedMetric == TrendMetric.STRAIN -> maxOf(100.0, rawMax)
                     maxOf(rawMax, baselineRestingHrBpm ?: 0.0) <= minVal -> minVal + 10.0
                     selectedMetric == TrendMetric.RHR && baselineRestingHrBpm != null ->
                         maxOf(rawMax, baselineRestingHrBpm) + 2.0

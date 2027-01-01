@@ -106,9 +106,9 @@
     <string name="cd_sync_wearable">Daten synchronisieren</string>
     <string name="health_heart_activity">Herzaktivität</string>
     <string name="cd_explain_heart_activity">Wie die Herzaktivität berechnet wird</string>
-    <string name="explain_strain_title">Herzaktivität (Belastung)</string>
-    <string name="explain_strain_formula">Kombiniert erhöhte Herzfrequenzreserve-Minuten, Trainingsdauer und Schritte auf einer logarithmischen Skala von 0–21.</string>
-    <string name="health_strain_scale_fmt">0–21 Last · %1$s</string>
+    <string name="explain_strain_title">Tagesbelastung</string>
+    <string name="explain_strain_formula">Kombiniert erhöhte Herzfrequenzreserve-Minuten, Trainingsdauer und Schritte auf einer logarithmischen Skala von 0–100.</string>
+    <string name="health_strain_scale_fmt">Tagesbelastung 0–100 · %1$s</string>
     <string name="health_strain_awaiting">Wartet</string>
     <string name="health_strain_light">Leicht</string>
     <string name="health_strain_moderate">Mittel</string>
@@ -120,7 +120,7 @@
     <string name="health_body_activity">Körperaktivität</string>
     <string name="cd_explain_body_activity">Wie die Ringe berechnet werden</string>
     <string name="explain_rings_title">Aktivitätsringe</string>
-    <string name="explain_rings_formula">Cardio zeigt Last / 21. Kraft zeigt Trainingsminuten vs. 60m-Ziel. Flexibilität zeigt den Schlafwert (0–100%).</string>
+    <string name="explain_rings_formula">Cardio zeigt Tagesbelastung (0–100). Kraft zeigt Trainingsminuten vs. 60m-Ziel. Flexibilität zeigt den Schlafwert (0–100%).</string>
     <string name="health_ring_cardio">Cardio</string>
     <string name="health_ring_strength">Kraft</string>
     <string name="health_ring_flexibility">Flexibilität</string>
@@ -142,7 +142,7 @@
     <string name="trend_metric_rhr">RHR</string>
     <string name="trend_metric_sleep">Schlaf</string>
     <string name="trend_metric_steps">Schritte</string>
-    <string name="trend_metric_strain">Last</string>
+    <string name="trend_metric_strain">Tagesbelastung</string>
     <string name="trend_empty_fmt">Keine %1$s-Daten — täglich syncen.</string>
     <string name="trend_max_fmt">Max %1$s</string>
     <string name="trend_min_fmt">Min %1$s</string>
@@ -358,7 +358,7 @@
     <string name="sleep_need_title">Schlafbedarf</string>
     <string name="sleep_debt_label">Schulden</string>
     <string name="sleep_need_base">Basisbedarf</string>
-    <string name="sleep_need_strain">Tageslast</string>
+    <string name="sleep_need_strain">Tagesbelastung</string>
     <string name="sleep_need_debt">Schlafdefizit (7T)</string>
     <string name="sleep_need_nap">Nickerchen</string>
     <string name="cardio_points_title">Wochen-Cardiopunkte</string>
@@ -379,7 +379,7 @@
     <string name="widget_daily_label">Lumen Tagesblick</string>
     <string name="widget_recovery_desc">Tägliche Erholung, Ruhepuls und Schlafbedarf</string>
     <string name="widget_water_desc">Wasserfortschritt mit Schnell-Hinzufügen</string>
-    <string name="widget_daily_desc">Schritte, Kalorien vs. Ziel und Belastung</string>
+    <string name="widget_daily_desc">Schritte, Kalorien vs. Ziel und Tagesbelastung</string>
     <string name="widget_calibrating_fmt">Kalibrierung (%1$d/3)</string>
     <string name="widget_ready">Bereit</string>
     <string name="widget_calories_label">Kalorien</string>
@@ -405,4 +405,37 @@
     <string name="privacy_about_version_fmt">Lumen Health %1$s · MIT-Lizenz</string>
     <string name="privacy_open_source_licenses">Open-Source-Lizenzen</string>
     <string name="licenses_sheet_title">Open-Source-Lizenzen &amp; Hinweise</string>
+    <!-- 1.4.0 AI Reporting, Encrypted ZIP Backup & Demo Mode -->
+    <string name="ai_report_response">Antwort melden</string>
+    <string name="ai_report_dialog_title">KI-Antwort melden</string>
+    <string name="ai_report_dialog_note">Die Vorschau ist lokal bereinigt (keine Gesundheitswerte, API-Keys oder persönlichen Texte). Nichts wird automatisch gesendet.</string>
+    <string name="ai_report_copy">Kopieren</string>
+    <string name="ai_report_copied">Kopiert</string>
+    <string name="ai_report_github">GitHub-Issue</string>
+    <string name="ai_report_email">E-Mail</string>
+    <string name="backup_zip_button">ZIP verschlüsselt</string>
+    <string name="restore_zip_button">ZIP wiederherstellen</string>
+    <string name="backup_zip_dialog_title">AES-256-ZIP-Backup erstellen</string>
+    <string name="backup_zip_dialog_body">Wähle ein starkes Passwort (mind. 8 Zeichen). Es wird nie gespeichert und kann nicht wiederhergestellt werden.</string>
+    <string name="backup_password_label">Passwort</string>
+    <string name="backup_password_confirm_label">Bestätigen</string>
+    <string name="backup_password_short_error">Mindestens 8 Zeichen verwenden.</string>
+    <string name="backup_password_mismatch_error">Passwörter stimmen nicht überein.</string>
+    <string name="backup_zip_continue">Datei wählen</string>
+    <string name="snack_backup_zip_ok">Verschlüsseltes ZIP-Backup gespeichert.</string>
+    <string name="restore_zip_dialog_title">Verschlüsseltes ZIP wiederherstellen</string>
+    <string name="restore_zip_dialog_body">Gib das Passwort ein, das beim Erstellen des Backups genutzt wurde.</string>
+    <string name="restore_zip_unlock">Entsperren</string>
+    <string name="restore_wrong_password">Falsches Passwort oder ungültiges Archiv.</string>
+    <string name="restore_confirm_title">Wiederherstellung bestätigen</string>
+    <string name="restore_confirm_body_fmt">Archiv enthält %1$d Tage, %2$d Wasser- und %3$d Mahlzeiten-Einträge. Ersetzen löscht zuerst lokale Daten; Zusammenführen behält Bestehendes.</string>
+    <string name="restore_replace_action">Daten ersetzen</string>
+    <string name="restore_merge_action">Zusammenführen</string>
+    <string name="snack_restore_ok">Backup lokal wiederhergestellt.</string>
+    <string name="export_plain_warning_title">Unverschlüsselter Export</string>
+    <string name="export_plain_warning_body">JSON- und CSV-Dateien sind außerhalb von Lumen Health NICHT verschlüsselt. Nutze besser das verschlüsselte ZIP-Backup.</string>
+    <string name="export_plain_continue">Trotzdem exportieren</string>
+    <string name="demo_mode_title">Demo-Modus (nur im RAM)</string>
+    <string name="demo_mode_sub">Zeigt Beispieldaten für Screenshots; schreibt nie in die Datenbank</string>
+    <string name="demo_mode_banner">DEMODATEN — FIKTIV</string>
 </resources>

@@ -1,11 +1,11 @@
-# Security Policy — Lumen Health (`1.3.4`)
+# Security Policy — Lumen Health (`1.4.0`)
 
 ## Supported Versions
 
 | Version | Supported |
 | :--- | :---: |
-| `1.3.x` | Yes |
-| `< 1.3.0` | No |
+| `1.4.x` | Yes |
+| `< 1.4.0` | No |
 
 ## Local Threat Model & Protections
 

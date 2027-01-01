@@ -324,6 +324,31 @@ class DashboardViewModelTest {
     }
 
     @Test
+    fun demoMode_populatesSyntheticDataStrictlyInMemory_andRestoresRealState() = runTest {
+        val store = FakeLocalBiometricStore()
+        val viewModel = DashboardViewModel(
+            repository = HealthRepository(FakeHealthDataSource(granted = emptySet()), store, fixedClock),
+            clock = fixedClock
+        )
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value is DashboardUiState.PermissionsRequired)
+        assertNull(store.getLatestSnapshot())
+
+        viewModel.setDemoMode(true)
+        assertTrue(viewModel.isDemoMode.value)
+        val demoReady = viewModel.uiState.value as DashboardUiState.Ready
+        assertTrue(demoReady.trendHistory.size == 14)
+        // Demo Mode must NEVER write to the real store.
+        assertNull(store.getLatestSnapshot())
+        assertTrue(store.getAllWaterEntries().isEmpty())
+        assertTrue(store.getAllFoodLogs().isEmpty())
+
+        viewModel.setDemoMode(false)
+        assertFalse(viewModel.isDemoMode.value)
+        assertTrue(viewModel.uiState.value is DashboardUiState.PermissionsRequired)
+    }
+
+    @Test
     fun selectDate_switchesBetweenStoredDaysEmptyDayAndTodayReset() = runTest {
         val store = FakeLocalBiometricStore()
         val dec28 = LocalDate.of(2026, 12, 28)

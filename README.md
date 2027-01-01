@@ -2,7 +2,7 @@
 
 # Lumen Health
 
-![Version 1.4.3](https://img.shields.io/badge/Version-1.4.3-7F569C)
+![Version v1.4.3](https://img.shields.io/badge/Version-v1.4.3-7F569C)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Android / Jetpack Compose](https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?logo=android&logoColor=white)
 ![Offline-First](https://img.shields.io/badge/Privacy-Offline--First-5B4B6B)
@@ -30,6 +30,11 @@ Built with Kotlin and Jetpack Compose, Lumen Health reads your Health Connect me
 - **Google Play Store:** Planned (`play` flavor prepared).
 
 > **Install & verify tip:** Enable *Install unknown apps* for your browser or Obtainium, and compare the downloaded APK's SHA-256 checksum against the release notes on GitHub before installing.
+
+> **Release Flavors & Package ID Migration**
+> - **GitHub / F-Droid APK (`githubRelease`):** Includes broader Health Connect permissions (`READ_OXYGEN_SATURATION`, `READ_BLOOD_PRESSURE`) and loopback-only Ollama support (`localhost` / `127.0.0.1`).
+> - **Google Play AAB (`playRelease`, planned):** Strictly HTTPS-only with reduced Health Connect permissions to comply with Play Store policies.
+> - **Upgrading from `com.pulsevault.app` (`<= v1.4.1`):** Android treats `com.lumenhealth.app` as a new app install. Export a password-protected backup (**Privacy → Encrypted ZIP**) inside your old install before switching, then restore it in the new app (**Privacy → Restore ZIP**).
 
 ---
 
@@ -64,6 +69,19 @@ Built with Kotlin and Jetpack Compose, Lumen Health reads your Health Connect me
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    HC["Health Connect\n(read-only)"] --> REPO["Repository & Domain Logic\n(deterministic scoring)"]
+    REPO --> DB["Encrypted Room + SQLCipher\n(AES-256 / Android Keystore)"]
+    DB --> UI["Jetpack Compose UI"]
+    DB --> W["Glance Widgets"]
+    DB --> AI["Optional Local Ollama\nor BYOK Cloud AI"]
+```
+
+---
+
 ## Verification & Testing (`v1.4.3`)
 
 - **Unit tests:** `85/85` passing (`22` suites, `0` failures, `0` errors, `0` skipped) via `./gradlew testGithubDebugUnitTest`.
@@ -77,8 +95,9 @@ Built with Kotlin and Jetpack Compose, Lumen Health reads your Health Connect me
 
 - **Local-only storage:** There is no automatic cloud sync. Backups and transfers between devices rely on manual password-protected **AES-256 `.zip`** export and restore.
 - **Requires Health Connect:** Biometric reads depend on Android's Health Connect platform and compatible connected fitness apps or wearables.
-- **Baseline calibration:** Rolling 14-day baselines and recovery estimates need at least 3 days of synced data (`Calibrating X/3`) before stabilizing.
-- **Optional BYOK Cloud AI is not anonymous:** External cloud AI endpoints receive your personal API key and IP address. Use **Offline Rule-Based** mode or loopback-only **Ollama** for zero external data transmission.
+- **Baseline calibration:** Rolling 14-day baselines and recovery estimates need at least 3 days of synced data (`Calibrating X/3`) before stabilizing (cold-start behavior).
+- **General wellness estimates only:** Scores and targets are informational wellness estimates — not a certified or evaluated medical device.
+- **Optional BYOK Cloud AI is not anonymous:** External cloud AI endpoints receive minimized data along with your personal API key and IP address. Use **Offline Rule-Based** mode or loopback-only **Ollama** for zero external data transmission.
 
 ---
 
